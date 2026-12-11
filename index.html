@@ -5,46 +5,879 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dceeff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Track Money">
 
   <title>Track Money</title>
 
-  <link rel="icon" type="image/png" href="./icon.png">
-  <link rel="apple-touch-icon" href="./icon.png">
+  <!-- Icon dompet pilihan -->
+  <link rel="icon" type="image/png" href="https://i.ibb.co.com/8gtZpM6M/Pastel-Wallet-and-Coin-Tracker-Icon.png">
+  <link rel="apple-touch-icon" href="https://i.ibb.co.com/8gtZpM6M/Pastel-Wallet-and-Coin-Tracker-Icon.png">
   <link rel="manifest" href="./manifest.json">
 
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-
   <style>
-    * {
+    * { box-sizing: border-box; }
+
+    :root {
+      --blue: #dceeff;
+      --blue-dark: #75a8dc;
+      --blue-deep: #426b96;
+      --cream: #fff8eb;
+      --text: #52647b;
+      --green: #56ae91;
+      --red: #df8793;
+    }
+
+    body {
       margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+      padding: 22px 15px 35px;
+      background: linear-gradient(180deg, #eaf4ff 0%, #fff9ef 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
-    html, body {
+    .container {
       width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #dceeff;
+      max-width: 900px;
+      margin: auto;
     }
 
-    iframe {
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 24px;
+      margin-bottom: 17px;
+      border-radius: 27px;
+      background: linear-gradient(135deg, #d9ecff, #c5e0fb);
+      box-shadow: 0 8px 24px rgba(105,151,196,.12);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      right: -65px;
+      top: -85px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.23);
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .brand {
+      color: #7398bf;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      margin-bottom: 11px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      color: #365b80;
+      font-size: 25px;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #6d89a8;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .month-label {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 8px 13px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.65);
+      color: #587da5;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* CAPYBARA ANIMASI */
+    .mascot {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 145px;
+      width: 145px;
+      height: 145px;
+      overflow: visible;
+      animation: capySway 3.5s ease-in-out infinite;
+      transform-origin: 50% 90%;
+    }
+
+    .capy-body {
+      animation: capyBreathe 2.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    .capy-eyes {
+      animation: capyBlink 4s infinite;
+      transform-origin: center;
+    }
+
+    .capy-hand {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: capyWave 2.8s ease-in-out infinite;
+    }
+
+    .coin {
+      animation: coinShine 2.5s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .orange-leaf {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: leafMove 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes capySway {
+      0%,100% { transform: rotate(-2deg) translateY(0); }
+      50% { transform: rotate(2deg) translateY(-5px); }
+    }
+
+    @keyframes capyBreathe {
+      0%,100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.025); }
+    }
+
+    @keyframes capyBlink {
+      0%,43%,47%,100% { transform: scaleY(1); }
+      45% { transform: scaleY(.12); }
+    }
+
+    @keyframes capyWave {
+      0%,65%,100% { transform: rotate(0); }
+      75% { transform: rotate(-13deg); }
+      85% { transform: rotate(8deg); }
+    }
+
+    @keyframes coinShine {
+      0%,100% { filter: brightness(1); }
+      50% { filter: brightness(1.2); }
+    }
+
+    @keyframes leafMove {
+      from { transform: rotate(-8deg); }
+      to { transform: rotate(9deg); }
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid #e7eef6;
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 5px 18px rgba(99,137,177,.07);
+    }
+
+    .card-label {
+      margin: 0 0 12px;
+      color: #91a2b7;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .card-value {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .blue { color: var(--blue-dark); }
+
+    .panel {
+      padding: 21px;
+      margin-bottom: 16px;
+      border: 1px solid #e8edf3;
+      border-radius: 22px;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 5px 18px rgba(99,137,177,.06);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 19px;
+      color: #526c89;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    .heading-icon {
+      display: grid;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      border-radius: 11px;
+      background: #edf6ff;
+      color: #78a7d6;
+      font-size: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: #71869e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 47px;
+      padding: 12px 13px;
+      border: 1px solid #e1eaf4;
+      border-radius: 13px;
+      outline: none;
+      background: #f9fbfe;
+      color: #52647b;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      border-color: #9bc6ef;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(155,198,239,.15);
+    }
+
+    input::placeholder { color: #b2bfcd; }
+
+    .full { grid-column: 1 / -1; }
+
+    button, .sheet-link {
       display: block;
       width: 100%;
-      height: 100%;
-      height: 100dvh;
+      min-height: 48px;
+      padding: 14px;
       border: 0;
-      background: #dceeff;
+      border-radius: 14px;
+      background: linear-gradient(135deg,#8cbce9,#6c9fd5);
+      box-shadow: 0 5px 13px rgba(108,159,213,.2);
+      color: white;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .4px;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; cursor: wait; }
+
+    #status {
+      min-height: 18px;
+      margin-top: 11px;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 690px;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 13px 11px;
+      border-bottom: 1px solid #edf1f6;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f0f7ff;
+      color: #7189a5;
+      font-size: 11px;
+    }
+
+    td:nth-child(n+4) { text-align: right; }
+
+    .empty {
+      padding: 28px;
+      color: #a1afbf;
+      text-align: center !important;
+    }
+
+    .sheet-description {
+      margin: -7px 0 16px;
+      color: #9aaabd;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .footer {
+      padding: 14px 8px;
+      color: #a1afbf;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .footer span { color: #b28c74; }
+
+    @media(max-width:650px) {
+      body { padding: 12px 10px 25px; }
+
+      .hero {
+        padding: 20px 17px;
+        border-radius: 22px;
+      }
+
+      .hero h1 { font-size: 21px; }
+      .hero p { max-width: 220px; font-size: 12px; }
+
+      .mascot {
+        flex-basis: 112px;
+        width: 112px;
+        height: 112px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+
+      .card { padding: 15px 17px; }
+      .card-label { margin-bottom: 6px; }
+      .card-value { font-size: 20px; }
+
+      .panel {
+        padding: 18px 14px;
+        border-radius: 19px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .full { grid-column: auto; }
+    }
+
+    @media(max-width:360px) {
+      .mascot {
+        flex-basis: 90px;
+        width: 90px;
+        height: 90px;
+      }
+      .hero h1 { font-size: 19px; }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      .mascot, .capy-body, .capy-eyes, .capy-hand,
+      .coin, .orange-leaf {
+        animation: none !important;
+      }
     }
   </style>
 </head>
 
 <body>
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbzdDkD9GmvL-Y2n_tUKUoc-KSqlghToq3gIR5Cf-STEC8i3PrO0V1RdxH_FmpFzhbj8/exec"
-    allow="clipboard-read; clipboard-write"
-    allowfullscreen>
-  </iframe>
+<div class="container">
+
+  <header class="hero">
+    <div class="hero-content">
+      <div class="brand">TRACK MONEY ♡</div>
+      <h1>Halo, pengelola uang!</h1>
+      <p>Catat uang masuk dan keluar, biar keuangan tetap rapi.</p>
+      <div class="month-label" id="bulanAktif">Memuat bulan...</div>
+    </div>
+
+    <!-- Capybara animasi -->
+    <svg class="mascot" viewBox="0 0 160 160"
+      xmlns="http://www.w3.org/2000/svg" role="img"
+      aria-label="Capybara lucu memegang koin">
+
+      <defs>
+        <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#e2b995"/>
+          <stop offset=".55" stop-color="#bd8e6b"/>
+          <stop offset="1" stop-color="#986c50"/>
+        </linearGradient>
+        <linearGradient id="coinGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff0a0"/>
+          <stop offset=".5" stop-color="#f4bd42"/>
+          <stop offset="1" stop-color="#c98724"/>
+        </linearGradient>
+        <linearGradient id="orangeColor" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffc45b"/>
+          <stop offset="1" stop-color="#ed7e24"/>
+        </linearGradient>
+      </defs>
+
+      <ellipse cx="79" cy="146" rx="48" ry="7" fill="#85a9cc" opacity=".25"/>
+
+      <!-- Daun jeruk -->
+      <g class="orange-leaf">
+        <path d="M75 34 Q57 13 43 22 Q51 39 75 39Z" fill="#69a96b"/>
+        <path d="M76 34 Q82 12 101 17 Q98 35 76 39Z" fill="#83bd79"/>
+        <path d="M75 35 Q72 18 79 12" fill="none" stroke="#568e5c" stroke-width="2"/>
+      </g>
+
+      <!-- Jeruk -->
+      <circle cx="75" cy="36" r="17" fill="url(#orangeColor)"/>
+      <circle cx="69" cy="30" r="5" fill="#fff0bd" opacity=".3"/>
+
+      <g class="capy-body">
+        <!-- Telinga -->
+        <ellipse cx="42" cy="57" rx="13" ry="16" fill="#a8795a"/>
+        <ellipse cx="42" cy="58" rx="7" ry="9" fill="#e4b6a0"/>
+        <ellipse cx="108" cy="57" rx="13" ry="16" fill="#a8795a"/>
+        <ellipse cx="108" cy="58" rx="7" ry="9" fill="#e4b6a0"/>
+
+        <!-- Badan -->
+        <ellipse cx="76" cy="100" rx="48" ry="43" fill="url(#fur)"/>
+        <ellipse cx="76" cy="113" rx="31" ry="24" fill="#d5aa86" opacity=".55"/>
+
+        <!-- Wajah -->
+        <ellipse cx="77" cy="77" rx="37" ry="31" fill="#d3a27d"/>
+        <ellipse cx="91" cy="91" rx="23" ry="17" fill="#e8c6a7"/>
+
+        <!-- Mata berkedip -->
+        <g class="capy-eyes">
+          <ellipse cx="62" cy="74" rx="3.4" ry="4.2" fill="#49362d"/>
+          <ellipse cx="91" cy="74" rx="3.4" ry="4.2" fill="#49362d"/>
+        </g>
+
+        <!-- Pipi -->
+        <ellipse cx="50" cy="87" rx="8" ry="5" fill="#eea4a0" opacity=".75"/>
+        <ellipse cx="103" cy="87" rx="8" ry="5" fill="#eea4a0" opacity=".75"/>
+
+        <!-- Hidung dan senyum -->
+        <ellipse cx="103" cy="91" rx="6" ry="4.5" fill="#60483a"/>
+        <path d="M91 99 Q98 105 106 99" fill="none"
+          stroke="#805b48" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- Kaki -->
+        <ellipse cx="48" cy="132" rx="15" ry="9" fill="#946b50"/>
+        <ellipse cx="101" cy="132" rx="15" ry="9" fill="#946b50"/>
+
+        <!-- Tangan kiri -->
+        <ellipse cx="43" cy="111" rx="12" ry="8" fill="#b98765"
+          transform="rotate(-25 43 111)"/>
+
+        <!-- Tangan kanan melambai -->
+        <g class="capy-hand">
+          <path d="M108 106 Q120 96 121 83"
+            fill="none" stroke="#a87959" stroke-width="12"
+            stroke-linecap="round"/>
+          <ellipse cx="121" cy="80" rx="8" ry="9" fill="#c99a76"/>
+        </g>
+      </g>
+
+      <!-- Koin emas -->
+      <g class="coin">
+        <circle cx="39" cy="103" r="16" fill="#b77a25"/>
+        <circle cx="39" cy="101" r="15" fill="url(#coinGold)" stroke="#fff0a0" stroke-width="2"/>
+        <text x="39" y="107" text-anchor="middle"
+          font-size="16" font-weight="900" fill="#98621c">$</text>
+      </g>
+    </svg>
+  </header>
+
+  <section class="cards">
+    <div class="card">
+      <p class="card-label">☁ Total Pemasukan</p>
+      <h2 class="card-value green" id="totalMasuk">Rp0</h2>
+    </div>
+    <div class="card">
+      <p class="card-label">♡ Total Pengeluaran</p>
+      <h2 class="card-value red" id="totalKeluar">Rp0</h2>
+    </div>
+    <div class="card">
+      <p class="card-label">✦ Saldo Akhir</p>
+      <h2 class="card-value blue" id="saldo">Rp0</h2>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3 class="panel-heading">
+      <span class="heading-icon">＋</span>
+      Tambah Transaksi
+    </h3>
+
+    <form id="formTransaksi">
+      <div class="form-grid">
+        <div class="field">
+          <label for="tanggal">Tanggal</label>
+          <input type="date" id="tanggal" required>
+        </div>
+
+        <div class="field">
+          <label for="kategori">Kategori</label>
+          <select id="kategori" required>
+            <option value="">Pilih Kategori</option>
+            <option>Jajan</option>
+            <option>Cicilan</option>
+            <option>Investasi</option>
+            <option>Ongkos Suami</option>
+            <option>Ongkos Istri</option>
+            <option>Belanja Bulanan</option>
+            <option>Gaji Suami</option>
+            <option>Gaji Istri</option>
+            <option>Belanja Online</option>
+            <option>Paket Data,Listrik,Wifi</option>
+            <option>Hiburan</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="keterangan">Keterangan</label>
+          <input type="text" id="keterangan"
+            placeholder="Contoh: belanja kebutuhan rumah"
+            maxlength="200" required>
+        </div>
+
+        <div class="field">
+          <label for="pemasukan">Pemasukan (Rp)</label>
+          <input type="number" id="pemasukan"
+            min="0" step="1" value="0">
+        </div>
+
+        <div class="field">
+          <label for="pengeluaran">Pengeluaran (Rp)</label>
+          <input type="number" id="pengeluaran"
+            min="0" step="1" value="0">
+        </div>
+
+        <div class="full">
+          <button type="submit" id="btnSimpan">SIMPAN TRANSAKSI ♡</button>
+          <div id="status" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h3 class="panel-heading">
+      <span class="heading-icon">♡</span>
+      Riwayat Transaksi
+    </h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Kategori</th>
+            <th>Keterangan</th>
+            <th>Pemasukan</th>
+            <th>Pengeluaran</th>
+            <th>Saldo</th>
+          </tr>
+        </thead>
+        <tbody id="tabelData">
+          <tr><td colspan="6" class="empty">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3 class="panel-heading">
+      <span class="heading-icon">▣</span>
+      Spreadsheet Pribadi
+    </h3>
+    <p class="sheet-description">
+      File keuangan pribadi untuk bulan yang sedang berjalan.
+    </p>
+    <a id="linkSpreadsheet" class="sheet-link"
+      href="#" target="_blank" rel="noopener" style="display:none">
+      BUKA SPREADSHEET
+    </a>
+  </section>
+
+  <footer class="footer">
+    TRACK MONEY · Made with <span>♡</span> and a little capybara
+  </footer>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  const API_URL =
+    'https://script.google.com/macros/s/AKfycbzdDkD9GmvL-Y2n_tUKUoc-KSqlghToq3gIR5Cf-STEC8i3PrO0V1RdxH_FmpFzhbj8/exec';
+
+  const rupiah = angka =>
+    'Rp' + Number(angka || 0).toLocaleString('id-ID');
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+  }
+
+  function tampilkanStatus(pesan, warna) {
+    $('status').textContent = pesan;
+    $('status').style.color = warna;
+  }
+
+  function panggilAPI(action, payload = null) {
+    return new Promise((resolve, reject) => {
+      const callbackName =
+        'trackMoneyCallback_' + Date.now() + '_' +
+        Math.floor(Math.random() * 1000000);
+
+      const params = new URLSearchParams();
+      params.set('api', '1');
+      params.set('action', action);
+      params.set('callback', callbackName);
+
+      if (payload !== null) {
+        params.set('payload', JSON.stringify(payload));
+      }
+
+      const script = document.createElement('script');
+      let selesai = false;
+
+      const bersihkan = () => {
+        if (script.parentNode) script.parentNode.removeChild(script);
+
+        try {
+          delete window[callbackName];
+        } catch (error) {
+          window[callbackName] = undefined;
+        }
+
+        clearTimeout(timeout);
+      };
+
+      const timeout = setTimeout(() => {
+        if (selesai) return;
+        selesai = true;
+        bersihkan();
+        reject(new Error(
+          'Waktu koneksi habis. Periksa koneksi internet dan akses Google kamu.'
+        ));
+      }, 30000);
+
+      window[callbackName] = result => {
+        if (selesai) return;
+        selesai = true;
+        bersihkan();
+
+        if (result && result.success === false) {
+          reject(new Error(result.error || 'Terjadi kesalahan.'));
+          return;
+        }
+
+        resolve(result);
+      };
+
+      script.onerror = () => {
+        if (selesai) return;
+        selesai = true;
+        bersihkan();
+        reject(new Error(
+          'Tidak dapat menghubungi server. Periksa URL dan izin Apps Script.'
+        ));
+      };
+
+      script.src = API_URL + '?' + params.toString();
+      document.head.appendChild(script);
+    });
+  }
+
+  function aturTanggal() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset();
+    $('tanggal').value =
+      new Date(now.getTime() - offset * 60000)
+        .toISOString().slice(0, 10);
+  }
+
+  function tampilkanTanggal(value) {
+    const text = String(value || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+      const [y, m, d] = text.split('-');
+      return d + '/' + m + '/' + y;
+    }
+    return text;
+  }
+
+  async function muatSpreadsheet() {
+    try {
+      const result = await panggilAPI('getSpreadsheet');
+      const data = result.data;
+
+      if (!data || !data.url) {
+        throw new Error('Link spreadsheet tidak ditemukan.');
+      }
+
+      $('linkSpreadsheet').href = data.url;
+      $('linkSpreadsheet').style.display = 'block';
+
+    } catch (error) {
+      tampilkanStatus(
+        'Gagal memuat spreadsheet: ' + error.message,
+        '#df8793'
+      );
+    }
+  }
+
+  async function muatData() {
+    $('tabelData').innerHTML = `
+      <tr><td colspan="6" class="empty">Memuat data...</td></tr>
+    `;
+
+    try {
+      const result = await panggilAPI('getData');
+      const data = result.data;
+
+      $('bulanAktif').textContent = 'Periode ' + (data.periode || '');
+      $('totalMasuk').textContent = rupiah(data.pemasukan);
+      $('totalKeluar').textContent = rupiah(data.pengeluaran);
+      $('saldo').textContent = rupiah(data.saldo);
+
+      if (!data.transaksi || data.transaksi.length === 0) {
+        $('tabelData').innerHTML = `
+          <tr><td colspan="6" class="empty">
+            Belum ada transaksi. Yuk mulai mencatat ♡
+          </td></tr>
+        `;
+        return;
+      }
+
+      $('tabelData').innerHTML = data.transaksi.map(item => `
+        <tr>
+          <td>${escapeHTML(tampilkanTanggal(item.tanggal))}</td>
+          <td>${escapeHTML(item.kategori)}</td>
+          <td>${escapeHTML(item.keterangan)}</td>
+          <td class="green">${rupiah(item.pemasukan)}</td>
+          <td class="red">${rupiah(item.pengeluaran)}</td>
+          <td><b>${rupiah(item.saldo)}</b></td>
+        </tr>
+      `).join('');
+
+    } catch (error) {
+      $('tabelData').innerHTML = `
+        <tr><td colspan="6" class="empty">Gagal memuat data.</td></tr>
+      `;
+      tampilkanStatus('Gagal memuat: ' + error.message, '#df8793');
+    }
+  }
+
+  $('formTransaksi').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const pemasukan = Number($('pemasukan').value || 0);
+    const pengeluaran = Number($('pengeluaran').value || 0);
+
+    if (
+      !Number.isSafeInteger(pemasukan) ||
+      !Number.isSafeInteger(pengeluaran) ||
+      pemasukan < 0 ||
+      pengeluaran < 0
+    ) {
+      tampilkanStatus('Nominal tidak valid.', '#df8793');
+      return;
+    }
+
+    if (
+      (pemasukan > 0 && pengeluaran > 0) ||
+      (pemasukan === 0 && pengeluaran === 0)
+    ) {
+      tampilkanStatus(
+        'Isi pemasukan atau pengeluaran saja.',
+        '#df8793'
+      );
+      return;
+    }
+
+    const data = {
+      tanggal: $('tanggal').value,
+      kategori: $('kategori').value,
+      keterangan: $('keterangan').value.trim(),
+      pemasukan,
+      pengeluaran
+    };
+
+    if (!data.tanggal || !data.kategori || !data.keterangan) {
+      tampilkanStatus(
+        'Tanggal, kategori, dan keterangan wajib diisi.',
+        '#df8793'
+      );
+      return;
+    }
+
+    const btn = $('btnSimpan');
+    btn.disabled = true;
+    btn.textContent = 'MENYIMPAN...';
+    tampilkanStatus('Menyimpan transaksi...', '#6c9fd5');
+
+    try {
+      const result = await panggilAPI('save', data);
+
+      if (!result || result.success !== true) {
+        throw new Error('Transaksi belum berhasil disimpan.');
+      }
+
+      tampilkanStatus(
+        result.pesan || 'Transaksi berhasil disimpan!',
+        '#56ae91'
+      );
+
+      $('formTransaksi').reset();
+      $('pemasukan').value = 0;
+      $('pengeluaran').value = 0;
+      aturTanggal();
+
+      await Promise.all([muatData(), muatSpreadsheet()]);
+
+    } catch (error) {
+      tampilkanStatus('Gagal menyimpan: ' + error.message, '#df8793');
+
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'SIMPAN TRANSAKSI ♡';
+    }
+  });
+
+  aturTanggal();
+  muatData();
+  muatSpreadsheet();
+</script>
 </body>
 </html>
