@@ -1,819 +1,437 @@
+const SHEET_NAME = 'Transaksi';
+const USER_KEY_PREFIX = 'TRACK_MONEY_SPREADSHEET_ID_';
+const TIMEZONE = 'Asia/Jakarta';
 
-<script>
-  const $ = id => document.getElementById(id);
+// ========================================
+// HALAMAN UTAMA DAN API GITHUB
+// ========================================
 
-  // ========================================
-  // PENGATURAN GOOGLE
-  // ========================================
-
-  const GOOGLE_CLIENT_ID =
-    '211251096719-fn5kqe2td1qu2oml26l1du4ngp222pkt.apps.googleusercontent.com';
-
-  const GOOGLE_SCOPE =
-    'https://www.googleapis.com/auth/drive.file';
-
-  const TIMEZONE = 'Asia/Jakarta';
-  const SHEET_NAME = 'Transaksi';
-  const FILE_PREFIX = 'Track Money - ';
-
-  let tokenClient = null;
-  let accessToken = '';
-  let tokenExpiresAt = 0;
-  let currentSpreadsheet = null;
-
-  const rupiah = angka =>
-    'Rp' + Number(angka || 0).toLocaleString('id-ID');
-
-  function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    })[char]);
+function doGet(e) {
+  // Jika dipanggil dari GitHub, jalankan API.
+  if (e && e.parameter && e.parameter.api === '1') {
+    return handleApiRequest_(e);
   }
 
-  function tampilkanStatus(pesan, warna = '#6c9fd5') {
-    $('status').textContent = pesan;
-    $('status').style.color = warna;
+  // Halaman Apps Script lama tetap tersedia.
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Track Money')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// ========================================
+// API PENGHUBUNG GITHUB DAN APPS SCRIPT
+// ========================================
+
+function handleApiRequest_(e) {
+  const callback = String(e.parameter.callback || '');
+
+  // Memastikan nama callback aman.
+  if (!/^[A-Za-z_$][0-9A-Za-z_$]*$/.test(callback)) {
+    return ContentService
+      .createTextOutput('Callback tidak valid')
+      .setMimeType(ContentService.MimeType.TEXT);
   }
 
-  // ========================================
-  // TOMBOL HUBUNGKAN GOOGLE
-  // ========================================
+  let result;
 
-  function buatPanelGoogle() {
-    const panel = document.createElement('section');
-    panel.className = 'panel';
-    panel.innerHTML = `
-      <h3 class="panel-heading">
-        <span class="heading-icon">G</span>
-        Hubungkan Akun Google
-      </h3>
-      <p class="sheet-description">
-        Hubungkan akun Google untuk menyimpan transaksi
-        ke spreadsheet pribadi di Google Drive kamu.
-      </p>
-      <button type="button" id="btnGoogle" disabled>
-        MENYIAPKAN GOOGLE...
-      </button>
-      <div id="googleStatus"
-        style="margin-top:11px;font-size:12px;line-height:1.6">
-        Menyiapkan koneksi Google...
-      </div>
-    `;
+  try {
+    const action = String(e.parameter.action || '');
 
-    const cards = document.querySelector('.cards');
-    cards.parentNode.insertBefore(panel, cards);
+    if (action === 'getData') {
+      result = {
+        success: true,
+        data: getDataTransaksi()
+      };
 
-    $('btnGoogle').addEventListener('click', hubungkanGoogle);
-  }
+    } else if (action === 'getSpreadsheet') {
+      result = {
+        success: true,
+        data: getLinkSpreadsheet()
+      };
 
-  function statusGoogle(pesan, warna = '#91a2b7') {
-    $('googleStatus').textContent = pesan;
-    $('googleStatus').style.color = warna;
-  }
+    } else if (action === 'save') {
+      const payload = JSON.parse(e.parameter.payload || '{}');
+      result = simpanTransaksi(payload);
 
-  function siapkanGoogle() {
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-
-    script.onload = () => {
-      tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: GOOGLE_SCOPE,
-        callback: async response => {
-          if (response.error) {
-            statusGoogle(
-              'Gagal menghubungkan Google: ' + response.error,
-              '#df8793'
-            );
-            return;
-          }
-
-          accessToken = response.access_token;
-          tokenExpiresAt =
-            Date.now() + (Number(response.expires_in || 3600) - 60) * 1000;
-
-          $('btnGoogle').textContent = 'GOOGLE TERHUBUNG';
-          statusGoogle('Google berhasil terhubung. Memuat data...', '#56ae91');
-
-          try {
-            currentSpreadsheet = await getSpreadsheetBulanIni();
-            await Promise.all([muatData(), muatSpreadsheet()]);
-
-            statusGoogle(
-              'Akun Google terhubung dan spreadsheet siap digunakan.',
-              '#56ae91'
-            );
-          } catch (error) {
-            statusGoogle(error.message, '#df8793');
-          }
-        }
-      });
-
-      $('btnGoogle').disabled = false;
-      $('btnGoogle').textContent = 'HUBUNGKAN GOOGLE';
-      statusGoogle('Siap. Tekan tombol untuk memilih akun Google.');
-    };
-
-    script.onerror = () => {
-      statusGoogle(
-        'Tidak dapat memuat layanan Google. Periksa koneksi internet.',
-        '#df8793'
-      );
-    };
-
-    document.head.appendChild(script);
-  }
-
-  function hubungkanGoogle() {
-    if (!tokenClient) {
-      statusGoogle('Google belum siap. Tunggu sebentar.');
-      return;
+    } else {
+      throw new Error('Perintah API tidak dikenal.');
     }
 
-    $('btnGoogle').disabled = true;
-    $('btnGoogle').textContent = 'MENGHUBUNGKAN...';
+  } catch (error) {
+    result = {
+      success: false,
+      error: error.message || 'Terjadi kesalahan.'
+    };
+  }
+
+  return ContentService
+    .createTextOutput(
+      callback + '(' + JSON.stringify(result) + ');'
+    )
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
+// ========================================
+// PENYIMPANAN DATA PER AKUN PENGGUNA
+// ========================================
+
+function getUserProperties_() {
+  return PropertiesService.getUserProperties();
+}
+
+// ========================================
+// INFORMASI BULAN
+// ========================================
+
+function getInfoBulan_(offset = 0) {
+  const now = new Date();
+
+  const tahunSekarang = Number(
+    Utilities.formatDate(now, TIMEZONE, 'yyyy')
+  );
+
+  const bulanSekarang = Number(
+    Utilities.formatDate(now, TIMEZONE, 'MM')
+  );
+
+  const date = new Date(
+    Date.UTC(tahunSekarang, bulanSekarang - 1 + offset, 1, 12)
+  );
+
+  const tahun = date.getUTCFullYear();
+  const bulan = date.getUTCMonth() + 1;
+
+  const namaBulan = [
+    'Januari', 'Februari', 'Maret', 'April',
+    'Mei', 'Juni', 'Juli', 'Agustus',
+    'September', 'Oktober', 'November', 'Desember'
+  ];
+
+  return {
+    key: tahun + '_' + String(bulan).padStart(2, '0'),
+    nama: namaBulan[bulan - 1] + ' ' + tahun,
+    tahun: tahun,
+    bulan: bulan
+  };
+}
+
+// ========================================
+// SALDO BULAN SEBELUMNYA
+// ========================================
+
+function getSaldoBulanSebelumnya_() {
+  const properties = getUserProperties_();
+
+  for (let i = 1; i <= 120; i++) {
+    const info = getInfoBulan_(-i);
+
+    const id = properties.getProperty(
+      USER_KEY_PREFIX + info.key
+    );
+
+    if (!id) continue;
 
     try {
-      tokenClient.requestAccessToken({
-        prompt: 'select_account'
-      });
+      const ss = SpreadsheetApp.openById(id);
+      const sheet = ss.getSheetByName(SHEET_NAME);
+
+      if (!sheet || sheet.getLastRow() < 2) continue;
+
+      return Number(
+        sheet.getRange(sheet.getLastRow(), 6).getValue()
+      ) || 0;
+
     } catch (error) {
-      $('btnGoogle').disabled = false;
-      $('btnGoogle').textContent = 'HUBUNGKAN GOOGLE';
-      statusGoogle(error.message, '#df8793');
-    }
-
-    setTimeout(() => {
-      $('btnGoogle').disabled = false;
-      if (accessToken) {
-        $('btnGoogle').textContent = 'PILIH / HUBUNGKAN ULANG AKUN';
-      } else {
-        $('btnGoogle').textContent = 'HUBUNGKAN GOOGLE';
-      }
-    }, 1500);
-  }
-
-  // ========================================
-  // KONEKSI GOOGLE API
-  // ========================================
-
-  async function googleAPI(url, options = {}) {
-    if (!accessToken || Date.now() >= tokenExpiresAt) {
-      accessToken = '';
       throw new Error(
-        'Sesi Google berakhir. Tekan HUBUNGKAN GOOGLE untuk melanjutkan.'
+        'Spreadsheet bulan sebelumnya tidak dapat dibuka. ' +
+        'Periksa izin Google Drive akun kamu.'
       );
     }
-
-    const response = await fetch(url, {
-      ...options,
-      headers: {
-        ...(options.headers || {}),
-        Authorization: 'Bearer ' + accessToken
-      }
-    });
-
-    const result = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        accessToken = '';
-      }
-
-      const message =
-        result.error?.message || 'Permintaan Google API gagal.';
-
-      throw new Error(message);
-    }
-
-    return result;
   }
 
-  // ========================================
-  // INFORMASI BULAN INDONESIA
-  // ========================================
+  return 0;
+}
 
-  function getInfoBulan(offset = 0) {
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: TIMEZONE,
-      year: 'numeric',
-      month: 'numeric'
-    }).formatToParts(new Date());
+// ========================================
+// MENYIAPKAN SPREADSHEET
+// ========================================
 
-    const tahunSekarang =
-      Number(parts.find(x => x.type === 'year').value);
+function siapkanSheet_(sheet, info) {
+  sheet.getRange('A1:F1').setValues([[
+    'Tanggal',
+    'Kategori',
+    'Keterangan',
+    'Pemasukan',
+    'Pengeluaran',
+    'Saldo'
+  ]]);
 
-    const bulanSekarang =
-      Number(parts.find(x => x.type === 'month').value);
+  sheet.setFrozenRows(1);
 
-    const date = new Date(
-      Date.UTC(tahunSekarang, bulanSekarang - 1 + offset, 1)
-    );
+  sheet.getRange('A1:F1')
+    .setFontWeight('bold')
+    .setBackground('#dbeafe');
 
-    const tahun = date.getUTCFullYear();
-    const bulan = date.getUTCMonth() + 1;
+  sheet.setColumnWidth(1, 115);
+  sheet.setColumnWidth(2, 150);
+  sheet.setColumnWidth(3, 230);
+  sheet.setColumnWidths(4, 3, 140);
 
-    const namaBulan = [
-      'Januari', 'Februari', 'Maret', 'April',
-      'Mei', 'Juni', 'Juli', 'Agustus',
-      'September', 'Oktober', 'November', 'Desember'
-    ];
+  const saldoAwal = getSaldoBulanSebelumnya_();
 
-    return {
-      key: tahun + '_' + String(bulan).padStart(2, '0'),
-      nama: namaBulan[bulan - 1] + ' ' + tahun,
-      tahun,
-      bulan
-    };
-  }
+  const tanggalAwal =
+    info.tahun + '-' +
+    String(info.bulan).padStart(2, '0') +
+    '-01';
 
-  function tanggalHariIni() {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: TIMEZONE,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).format(new Date());
+  sheet.appendRow([
+    tanggalAwal,
+    'Saldo Awal',
+    'Saldo dari bulan sebelumnya',
+    0,
+    0,
+    saldoAwal
+  ]);
 
-    return parts;
-  }
+  sheet.getRange('A:A').setNumberFormat('@');
+  sheet.getRange('D:F').setNumberFormat('"Rp" #,##0');
+}
 
-  function aturTanggal() {
-    $('tanggal').value = tanggalHariIni();
-  }
+// ========================================
+// MENGAMBIL ATAU MEMBUAT SPREADSHEET
+// ========================================
 
-  function tampilkanTanggal(value) {
-    const text = String(value || '');
+function getSheet_() {
+  const info = getInfoBulan_();
+  const key = USER_KEY_PREFIX + info.key;
+  const properties = getUserProperties_();
 
-    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
-      const [y, m, d] = text.split('-');
-      return d + '/' + m + '/' + y;
-    }
+  const lock = LockService.getUserLock();
+  lock.waitLock(30000);
 
-    return text;
-  }
+  try {
+    let id = properties.getProperty(key);
 
-  // ========================================
-  // MENCARI SPREADSHEET MILIK APLIKASI
-  // ========================================
+    if (id) {
+      let ss;
 
-  async function daftarSpreadsheet() {
-    let files = [];
-    let pageToken = '';
-
-    do {
-      const params = new URLSearchParams({
-        q:
-          "name contains '" + FILE_PREFIX +
-          "' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",
-        pageSize: '1000',
-        fields: 'nextPageToken,files(id,name,webViewLink)',
-        spaces: 'drive'
-      });
-
-      if (pageToken) {
-        params.set('pageToken', pageToken);
-      }
-
-      const result = await googleAPI(
-        'https://www.googleapis.com/drive/v3/files?' + params.toString()
-      );
-
-      files = files.concat(result.files || []);
-      pageToken = result.nextPageToken || '';
-
-    } while (pageToken);
-
-    return files;
-  }
-
-  // ========================================
-  // MEMBACA SALDO BULAN SEBELUMNYA
-  // ========================================
-
-  async function ambilSaldoBulanSebelumnya(files, bulanSekarang) {
-    for (let i = 1; i <= 120; i++) {
-      const info = getInfoBulan(-i);
-      if (info.key === bulanSekarang.key) continue;
-
-      const namaFile = FILE_PREFIX + info.nama;
-
-      const file = files.find(x => x.name === namaFile);
-      if (!file) continue;
-
-      const result = await googleAPI(
-        'https://sheets.googleapis.com/v4/spreadsheets/' +
-        file.id + '/values/Transaksi!A:F'
-      );
-
-      const rows = result.values || [];
-
-      if (rows.length < 2) continue;
-
-      const lastRow = rows[rows.length - 1];
-      return Number(lastRow[5]) || 0;
-    }
-
-    return 0;
-  }
-
-  // ========================================
-  // MEMBUAT SPREADSHEET BARU
-  // ========================================
-
-  async function buatSpreadsheet(info, saldoAwal) {
-    const created = await googleAPI(
-      'https://sheets.googleapis.com/v4/spreadsheets',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          properties: {
-            title: FILE_PREFIX + info.nama,
-            timeZone: TIMEZONE
-          },
-          sheets: [{
-            properties: {
-              sheetId: 0,
-              title: SHEET_NAME,
-              gridProperties: {
-                frozenRowCount: 1
-              }
-            }
-          }]
-        })
-      }
-    );
-
-    const id = created.spreadsheetId;
-
-    await googleAPI(
-      'https://sheets.googleapis.com/v4/spreadsheets/' +
-      id + '/values/Transaksi!A1:F2?valueInputOption=RAW',
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          values: [
-            [
-              'Tanggal',
-              'Kategori',
-              'Keterangan',
-              'Pemasukan',
-              'Pengeluaran',
-              'Saldo'
-            ],
-            [
-              info.tahun + '-' +
-              String(info.bulan).padStart(2, '0') + '-01',
-              'Saldo Awal',
-              'Saldo dari bulan sebelumnya',
-              0,
-              0,
-              saldoAwal
-            ]
-          ]
-        })
-      }
-    );
-
-    await googleAPI(
-      'https://sheets.googleapis.com/v4/spreadsheets/' +
-      id + ':batchUpdate',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          requests: [
-            {
-              repeatCell: {
-                range: {
-                  sheetId: 0,
-                  startRowIndex: 0,
-                  endRowIndex: 1
-                },
-                cell: {
-                  userEnteredFormat: {
-                    backgroundColor: {
-                      red: 0.86,
-                      green: 0.92,
-                      blue: 0.98
-                    },
-                    textFormat: {
-                      bold: true
-                    }
-                  }
-                },
-                fields: 'userEnteredFormat(backgroundColor,textFormat)'
-              }
-            },
-            {
-              updateDimensionProperties: {
-                range: {
-                  sheetId: 0,
-                  dimension: 'COLUMNS',
-                  startIndex: 0,
-                  endIndex: 1
-                },
-                properties: { pixelSize: 115 },
-                fields: 'pixelSize'
-              }
-            },
-            {
-              updateDimensionProperties: {
-                range: {
-                  sheetId: 0,
-                  dimension: 'COLUMNS',
-                  startIndex: 1,
-                  endIndex: 2
-                },
-                properties: { pixelSize: 150 },
-                fields: 'pixelSize'
-              }
-            },
-            {
-              updateDimensionProperties: {
-                range: {
-                  sheetId: 0,
-                  dimension: 'COLUMNS',
-                  startIndex: 2,
-                  endIndex: 3
-                },
-                properties: { pixelSize: 230 },
-                fields: 'pixelSize'
-              }
-            }
-          ]
-        })
-      }
-    );
-
-    return {
-      id,
-      name: created.properties.title,
-      url: created.spreadsheetUrl ||
-        'https://docs.google.com/spreadsheets/d/' + id + '/edit'
-    };
-  }
-
-  // ========================================
-  // MEMASTIKAN SPREADSHEET BULAN INI ADA
-  // ========================================
-
-  async function getSpreadsheetBulanIni() {
-    const info = getInfoBulan();
-    const files = await daftarSpreadsheet();
-    const namaFile = FILE_PREFIX + info.nama;
-
-    const existing = files.find(x => x.name === namaFile);
-
-    if (existing) {
-      const result = await googleAPI(
-        'https://sheets.googleapis.com/v4/spreadsheets/' +
-        existing.id + '/values/Transaksi!A1:F2'
-      );
-
-      const rows = result.values || [];
-
-      if (!rows.length || rows[0][0] !== 'Tanggal') {
-        const saldoAwal =
-          await ambilSaldoBulanSebelumnya(files, info);
-
-        await googleAPI(
-          'https://sheets.googleapis.com/v4/spreadsheets/' +
-          existing.id + '/values/Transaksi!A1:F2?valueInputOption=RAW',
-          {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              values: [
-                [
-                  'Tanggal',
-                  'Kategori',
-                  'Keterangan',
-                  'Pemasukan',
-                  'Pengeluaran',
-                  'Saldo'
-                ],
-                [
-                  info.tahun + '-' +
-                  String(info.bulan).padStart(2, '0') + '-01',
-                  'Saldo Awal',
-                  'Saldo dari bulan sebelumnya',
-                  0,
-                  0,
-                  saldoAwal
-                ]
-              ]
-            })
-          }
+      try {
+        ss = SpreadsheetApp.openById(id);
+      } catch (error) {
+        throw new Error(
+          'Spreadsheet bulan ini tidak dapat dibuka. ' +
+          'Periksa izin akun Google kamu.'
         );
       }
 
-      return {
-        id: existing.id,
-        name: existing.name,
-        url: existing.webViewLink ||
-          'https://docs.google.com/spreadsheets/d/' +
-          existing.id + '/edit'
-      };
+      let sheet = ss.getSheetByName(SHEET_NAME);
+
+      if (!sheet) {
+        sheet = ss.insertSheet(SHEET_NAME);
+        siapkanSheet_(sheet, info);
+
+      } else if (sheet.getLastRow() === 0) {
+        siapkanSheet_(sheet, info);
+      }
+
+      return sheet;
     }
 
-    const saldoAwal =
-      await ambilSaldoBulanSebelumnya(files, info);
+    // Membuat spreadsheet baru untuk pengguna.
+    const ss = SpreadsheetApp.create(
+      'Track Money - ' + info.nama
+    );
 
-    return await buatSpreadsheet(info, saldoAwal);
+    ss.setSpreadsheetTimeZone(TIMEZONE);
+
+    const sheet = ss.getSheets()[0];
+    sheet.setName(SHEET_NAME);
+
+    siapkanSheet_(sheet, info);
+
+    properties.setProperty(key, ss.getId());
+
+    return sheet;
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ========================================
+// MENYIMPAN TRANSAKSI
+// ========================================
+
+function simpanTransaksi(data) {
+  if (!data) {
+    throw new Error('Data transaksi tidak ditemukan.');
   }
 
-  // ========================================
-  // MEMUAT LINK SPREADSHEET
-  // ========================================
+  const tanggal = String(data.tanggal || '');
+  const kategori = String(data.kategori || '').trim();
+  const keterangan = String(data.keterangan || '').trim();
 
-  async function muatSpreadsheet() {
-    if (!currentSpreadsheet) return;
+  const pemasukan = Number(data.pemasukan);
+  const pengeluaran = Number(data.pengeluaran);
 
-    $('linkSpreadsheet').href = currentSpreadsheet.url;
-    $('linkSpreadsheet').style.display = 'block';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
+    throw new Error('Tanggal tidak valid.');
   }
 
-  // ========================================
-  // MEMUAT DATA TRANSAKSI
-  // ========================================
+  const [y, m, d] = tanggal.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
 
-  async function muatData() {
-    if (!currentSpreadsheet) return;
+  if (
+    date.getFullYear() !== y ||
+    date.getMonth() !== m - 1 ||
+    date.getDate() !== d
+  ) {
+    throw new Error('Tanggal tidak valid.');
+  }
 
-    $('tabelData').innerHTML = `
-      <tr><td colspan="6" class="empty">Memuat data...</td></tr>
-    `;
+  const periode = getInfoBulan_();
 
-    try {
-      const result = await googleAPI(
-        'https://sheets.googleapis.com/v4/spreadsheets/' +
-        currentSpreadsheet.id + '/values/Transaksi!A2:F'
-      );
+  if (y !== periode.tahun || m !== periode.bulan) {
+    throw new Error(
+      'Tanggal transaksi harus berada di bulan berjalan.'
+    );
+  }
 
-      const rows = result.values || [];
+  if (!kategori || !keterangan) {
+    throw new Error(
+      'Kategori dan keterangan wajib diisi.'
+    );
+  }
 
-      let totalMasuk = 0;
-      let totalKeluar = 0;
-      let saldo = 0;
-      const transaksi = [];
+  if (
+    !Number.isSafeInteger(pemasukan) ||
+    !Number.isSafeInteger(pengeluaran) ||
+    pemasukan < 0 ||
+    pengeluaran < 0
+  ) {
+    throw new Error('Nominal harus berupa angka positif.');
+  }
 
-      rows.forEach(row => {
-        const kategori = String(row[1] || '');
-        const rowSaldo = Number(row[5]) || 0;
+  if (
+    (pemasukan > 0 && pengeluaran > 0) ||
+    (pemasukan === 0 && pengeluaran === 0)
+  ) {
+    throw new Error(
+      'Isi pemasukan atau pengeluaran saja.'
+    );
+  }
 
-        if (kategori === 'Saldo Awal') {
-          saldo = rowSaldo;
-          return;
-        }
+  const sheet = getSheet_();
 
-        const pemasukan = Number(row[3]) || 0;
-        const pengeluaran = Number(row[4]) || 0;
+  const lock = LockService.getUserLock();
+  lock.waitLock(30000);
 
-        totalMasuk += pemasukan;
-        totalKeluar += pengeluaran;
+  try {
+    const lastRow = sheet.getLastRow();
+
+    const saldoSebelumnya = lastRow >= 2
+      ? Number(
+          sheet.getRange(lastRow, 6).getValue()
+        ) || 0
+      : 0;
+
+    const saldoBaru =
+      saldoSebelumnya + pemasukan - pengeluaran;
+
+    sheet.appendRow([
+      tanggal,
+      kategori,
+      keterangan,
+      pemasukan,
+      pengeluaran,
+      saldoBaru
+    ]);
+
+    const row = sheet.getLastRow();
+
+    sheet.getRange(row, 1).setNumberFormat('@');
+
+    sheet.getRange(row, 4, 1, 3)
+      .setNumberFormat('"Rp" #,##0');
+
+    return {
+      success: true,
+      pesan: 'Transaksi berhasil disimpan!'
+    };
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ========================================
+// MENGAMBIL DATA TRANSAKSI
+// ========================================
+
+function getDataTransaksi() {
+  const sheet = getSheet_();
+  const lastRow = sheet.getLastRow();
+
+  let totalMasuk = 0;
+  let totalKeluar = 0;
+  let saldo = 0;
+
+  const transaksi = [];
+
+  if (lastRow >= 2) {
+    const data = sheet.getRange(
+      2, 1, lastRow - 1, 6
+    ).getValues();
+
+    data.forEach(row => {
+      const kategori = String(row[1] || '');
+      const rowSaldo = Number(row[5]) || 0;
+
+      if (kategori === 'Saldo Awal') {
         saldo = rowSaldo;
-
-        transaksi.push({
-          tanggal: String(row[0] || ''),
-          kategori,
-          keterangan: String(row[2] || ''),
-          pemasukan,
-          pengeluaran,
-          saldo: rowSaldo
-        });
-      });
-
-      $('bulanAktif').textContent =
-        'Periode ' + getInfoBulan().nama;
-
-      $('totalMasuk').textContent = rupiah(totalMasuk);
-      $('totalKeluar').textContent = rupiah(totalKeluar);
-      $('saldo').textContent = rupiah(saldo);
-
-      if (!transaksi.length) {
-        $('tabelData').innerHTML = `
-          <tr><td colspan="6" class="empty">
-            Belum ada transaksi. Yuk mulai mencatat ♡
-          </td></tr>
-        `;
         return;
       }
 
-      transaksi.reverse();
+      const pemasukan = Number(row[3]) || 0;
+      const pengeluaran = Number(row[4]) || 0;
 
-      $('tabelData').innerHTML = transaksi.map(item => `
-        <tr>
-          <td>${escapeHTML(tampilkanTanggal(item.tanggal))}</td>
-          <td>${escapeHTML(item.kategori)}</td>
-          <td>${escapeHTML(item.keterangan)}</td>
-          <td class="green">${rupiah(item.pemasukan)}</td>
-          <td class="red">${rupiah(item.pengeluaran)}</td>
-          <td><b>${rupiah(item.saldo)}</b></td>
-        </tr>
-      `).join('');
+      totalMasuk += pemasukan;
+      totalKeluar += pengeluaran;
+      saldo = rowSaldo;
 
-    } catch (error) {
-      $('tabelData').innerHTML = `
-        <tr><td colspan="6" class="empty">Gagal memuat data.</td></tr>
-      `;
+      transaksi.push({
+        tanggal: String(row[0] || ''),
+        kategori: kategori,
+        keterangan: String(row[2] || ''),
+        pemasukan: pemasukan,
+        pengeluaran: pengeluaran,
+        saldo: rowSaldo
+      });
+    });
 
-      tampilkanStatus(
-        'Gagal memuat data: ' + error.message,
-        '#df8793'
-      );
-    }
+    transaksi.reverse();
   }
 
-  // ========================================
-  // SIMPAN TRANSAKSI
-  // ========================================
+  return {
+    pemasukan: totalMasuk,
+    pengeluaran: totalKeluar,
+    saldo: saldo,
+    transaksi: transaksi,
+    periode: getInfoBulan_().nama
+  };
+}
 
-  $('formTransaksi').addEventListener('submit', async function(e) {
-    e.preventDefault();
+// ========================================
+// LINK SPREADSHEET PENGGUNA
+// ========================================
 
-    if (!accessToken || !currentSpreadsheet) {
-      tampilkanStatus(
-        'Hubungkan akun Google terlebih dahulu.',
-        '#df8793'
-      );
-      return;
-    }
+function getLinkSpreadsheet() {
+  const sheet = getSheet_();
+  const ss = sheet.getParent();
 
-    const pemasukan = Number($('pemasukan').value || 0);
-    const pengeluaran = Number($('pengeluaran').value || 0);
-
-    if (
-      !Number.isSafeInteger(pemasukan) ||
-      !Number.isSafeInteger(pengeluaran) ||
-      pemasukan < 0 ||
-      pengeluaran < 0
-    ) {
-      tampilkanStatus('Nominal tidak valid.', '#df8793');
-      return;
-    }
-
-    if (
-      (pemasukan > 0 && pengeluaran > 0) ||
-      (pemasukan === 0 && pengeluaran === 0)
-    ) {
-      tampilkanStatus(
-        'Isi pemasukan atau pengeluaran saja.',
-        '#df8793'
-      );
-      return;
-    }
-
-    const data = {
-      tanggal: $('tanggal').value,
-      kategori: $('kategori').value,
-      keterangan: $('keterangan').value.trim(),
-      pemasukan,
-      pengeluaran
-    };
-
-    if (!data.tanggal || !data.kategori || !data.keterangan) {
-      tampilkanStatus(
-        'Tanggal, kategori, dan keterangan wajib diisi.',
-        '#df8793'
-      );
-      return;
-    }
-
-    const info = getInfoBulan();
-
-    if (!data.tanggal.startsWith(
-      info.tahun + '-' + String(info.bulan).padStart(2, '0')
-    )) {
-      tampilkanStatus(
-        'Tanggal transaksi harus berada di bulan berjalan.',
-        '#df8793'
-      );
-      return;
-    }
-
-    const btn = $('btnSimpan');
-    btn.disabled = true;
-    btn.textContent = 'MENYIMPAN...';
-
-    tampilkanStatus('Menyimpan transaksi...', '#6c9fd5');
-
-    try {
-      const result = await googleAPI(
-        'https://sheets.googleapis.com/v4/spreadsheets/' +
-        currentSpreadsheet.id + '/values/Transaksi!A:F:append' +
-        '?valueInputOption=RAW&insertDataOption=INSERT_ROWS',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            values: [[
-              data.tanggal,
-              data.kategori,
-              data.keterangan,
-              pemasukan,
-              pengeluaran,
-              ''
-            ]]
-          })
-        }
-      );
-
-      // Hitung ulang saldo berdasarkan baris yang baru tersimpan.
-      const read = await googleAPI(
-        'https://sheets.googleapis.com/v4/spreadsheets/' +
-        currentSpreadsheet.id + '/values/Transaksi!A2:F'
-      );
-
-      const rows = read.values || [];
-      let saldoSebelumnya = 0;
-
-      if (rows.length >= 2) {
-        saldoSebelumnya =
-          Number(rows[rows.length - 2][5]) || 0;
-      } else if (rows.length === 1) {
-        saldoSebelumnya = Number(rows[0][5]) || 0;
-      }
-
-      const saldoBaru =
-        saldoSebelumnya + pemasukan - pengeluaran;
-
-      const updatedRange = result.updates?.updatedRange;
-
-      if (updatedRange) {
-        const match = updatedRange.match(/(\d+):/);
-
-        if (match) {
-          const rowNumber = Number(match[1]);
-
-          await googleAPI(
-            'https://sheets.googleapis.com/v4/spreadsheets/' +
-            currentSpreadsheet.id +
-            '/values/Transaksi!F' + rowNumber +
-            '?valueInputOption=RAW',
-            {
-              method: 'PUT',
-              headers: {
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                values: [[saldoBaru]]
-              })
-            }
-          );
-        }
-      }
-
-      tampilkanStatus(
-        'Transaksi berhasil disimpan!',
-        '#56ae91'
-      );
-
-      $('formTransaksi').reset();
-      $('pemasukan').value = 0;
-      $('pengeluaran').value = 0;
-      aturTanggal();
-
-      await muatData();
-
-    } catch (error) {
-      tampilkanStatus(
-        'Gagal menyimpan: ' + error.message,
-        '#df8793'
-      );
-
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'SIMPAN TRANSAKSI ♡';
-    }
-  });
-
-  // ========================================
-  // MULAI APLIKASI
-  // ========================================
-
-  aturTanggal();
-  buatPanelGoogle();
-  siapkanGoogle();
-
-  $('bulanAktif').textContent =
-    'Periode ' + getInfoBulan().nama;
-</script>
+  return {
+    nama: ss.getName(),
+    url: ss.getUrl()
+  };
+}
