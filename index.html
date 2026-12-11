@@ -4,61 +4,115 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
+  <meta name="theme-color" content="#dceeff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Track Money">
-  <meta name="theme-color" content="#dceeff">
 
   <title>Track Money</title>
+  <meta name="description" content="Aplikasi pencatat keuangan pribadi">
 
+  <link rel="icon" type="image/png"
+    href="https://i.ibb.co.com/8gtZpM6M/Pastel-Wallet-and-Coin-Tracker-Icon.png">
   <link rel="apple-touch-icon"
-    href="https://drive.google.com/uc?export=view&id=1rSE5R9jK-4oFMTv6T2gUCPrmg-J9AAPF">
-
-  <link rel="icon"
-    href="https://drive.google.com/uc?export=view&id=1rSE5R9jK-4oFMTv6T2gUCPrmg-J9AAPF">
+    href="https://i.ibb.co.com/8gtZpM6M/Pastel-Wallet-and-Coin-Tracker-Icon.png">
+  <link rel="manifest" href="manifest.json">
 
   <style>
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: #dceeff;
-      color: #34495e;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(145deg, #dceeff, #fff8ed);
+      color: #594b43;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 380px;
+      padding: 32px 24px;
       text-align: center;
+      background: #fffdf8;
+      border-radius: 28px;
+      box-shadow: 0 12px 35px rgba(91, 116, 139, .13);
     }
 
-    .loading {
-      padding: 25px;
+    .logo {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      margin-bottom: 14px;
     }
 
-    a {
-      color: #2878c8;
+    h1 {
+      margin: 4px 0 8px;
+      font-size: 28px;
+    }
+
+    p {
+      color: #8b7b70;
+      line-height: 1.6;
+      font-size: 14px;
+      margin-bottom: 26px;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: 0;
+      border-radius: 16px;
+      background: #9bc9ec;
+      color: #29445a;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:active { transform: scale(.98); }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 11px;
+      color: #aa9b90;
     }
   </style>
 </head>
 
 <body>
+  <main class="app">
+    <img class="logo"
+      src="https://i.ibb.co.com/8gtZpM6M/Pastel-Wallet-and-Coin-Tracker-Icon.png"
+      alt="Track Money">
 
-  <div class="loading">
-    <h2>Track Money</h2>
-    <p>Membuka aplikasi...</p>
+    <h1>Track Money</h1>
     <p>
-      Jika tidak terbuka otomatis,
-      <a id="openApp" href="#">klik di sini</a>.
+      Catat pemasukan, pengeluaran, dan pantau saldo keuanganmu
+      dengan mudah setiap bulan.
     </p>
-  </div>
+
+    <button onclick="bukaAplikasi()">BUKA TRACK MONEY</button>
+
+    <div class="footer">Personal Finance Tracker</div>
+  </main>
 
   <script>
-    const APP_URL = "https://script.google.com/macros/s/AKfycbyFmXuaDhUMxr9f5M2uwdIIIm_13ZCL5J6-k174zu5J3GM2RvbgXyn_AyaGNtgvDfEz/exec";
+    const APP_URL = "https://script.google.com/macros/s/AKfycbzdDkD9GmvL-Y2n_tUKUoc-KSqlghToq3gIR5Cf-STEC8i3PrO0V1RdxH_FmpFzhbj8/exec";
 
-    document.getElementById("openApp").href = APP_URL;
+    function bukaAplikasi() {
+      window.location.href = APP_URL;
+    }
 
-    window.location.replace(APP_URL);
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch(error => console.log("Service worker:", error));
+      });
+    }
   </script>
-
 </body>
 </html>
