@@ -1,626 +1,25 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#dceeff">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Track Money">
-
-  <title>Track Money</title>
-
-  <!-- IKON BARU TRACK MONEY -->
-  <link rel="icon" type="image/png" href="./icon.png?v=2">
-  <link rel="apple-touch-icon" href="./icon.png?v=2">
-  <link rel="manifest" href="./manifest.json">
-
-  <style>
-    * { box-sizing: border-box; }
-
-    :root {
-      --blue: #dceeff;
-      --blue-dark: #75a8dc;
-      --blue-deep: #426b96;
-      --cream: #fff8eb;
-      --text: #52647b;
-      --green: #56ae91;
-      --red: #df8793;
-    }
-
-    body {
-      margin: 0;
-      padding: 22px 15px 35px;
-      background: linear-gradient(180deg, #eaf4ff 0%, #fff9ef 100%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 900px;
-      margin: auto;
-    }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-      padding: 24px;
-      margin-bottom: 17px;
-      border-radius: 27px;
-      background: linear-gradient(135deg, #d9ecff, #c5e0fb);
-      box-shadow: 0 8px 24px rgba(105,151,196,.12);
-    }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      width: 190px;
-      height: 190px;
-      right: -65px;
-      top: -85px;
-      border-radius: 50%;
-      background: rgba(255,255,255,.23);
-    }
-
-    .hero-content { position: relative; z-index: 1; }
-
-    .brand {
-      color: #7398bf;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2.5px;
-      margin-bottom: 11px;
-    }
-
-    .hero h1 {
-      margin: 0 0 8px;
-      color: #365b80;
-      font-size: 25px;
-      line-height: 1.25;
-    }
-
-    .hero p {
-      margin: 0;
-      color: #6d89a8;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .month-label {
-      display: inline-block;
-      margin-top: 15px;
-      padding: 8px 13px;
-      border-radius: 20px;
-      background: rgba(255,255,255,.65);
-      color: #587da5;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    /* ANIMASI CAPYBARA */
-    .mascot {
-      position: relative;
-      z-index: 1;
-      flex: 0 0 145px;
-      width: 145px;
-      height: 145px;
-      overflow: visible;
-      animation: capySway 3.5s ease-in-out infinite;
-      transform-origin: 50% 90%;
-    }
-
-    .capy-body {
-      animation: capyBreathe 2.8s ease-in-out infinite;
-      transform-origin: center bottom;
-    }
-
-    .capy-eyes {
-      animation: capyBlink 4s infinite;
-      transform-origin: center;
-    }
-
-    .capy-hand {
-      transform-box: fill-box;
-      transform-origin: bottom center;
-      animation: capyWave 2.8s ease-in-out infinite;
-    }
-
-    .coin {
-      animation: coinShine 2.5s ease-in-out infinite;
-      transform-origin: center;
-    }
-
-    .orange-leaf {
-      transform-box: fill-box;
-      transform-origin: bottom center;
-      animation: leafMove 2s ease-in-out infinite alternate;
-    }
-
-    @keyframes capySway {
-      0%,100% { transform: rotate(-2deg) translateY(0); }
-      50% { transform: rotate(2deg) translateY(-5px); }
-    }
-
-    @keyframes capyBreathe {
-      0%,100% { transform: scaleY(1); }
-      50% { transform: scaleY(1.025); }
-    }
-
-    @keyframes capyBlink {
-      0%,43%,47%,100% { transform: scaleY(1); }
-      45% { transform: scaleY(.12); }
-    }
-
-    @keyframes capyWave {
-      0%,65%,100% { transform: rotate(0); }
-      75% { transform: rotate(-13deg); }
-      85% { transform: rotate(8deg); }
-    }
-
-    @keyframes coinShine {
-      0%,100% { filter: brightness(1); }
-      50% { filter: brightness(1.2); }
-    }
-
-    @keyframes leafMove {
-      from { transform: rotate(-8deg); }
-      to { transform: rotate(9deg); }
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(3,1fr);
-      gap: 12px;
-      margin-bottom: 17px;
-    }
-
-    .card {
-      min-width: 0;
-      padding: 18px;
-      border: 1px solid #e7eef6;
-      border-radius: 20px;
-      background: white;
-      box-shadow: 0 5px 18px rgba(99,137,177,.07);
-    }
-
-    .card-label {
-      margin: 0 0 12px;
-      color: #91a2b7;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .card-value {
-      margin: 0;
-      font-size: 20px;
-      line-height: 1.35;
-      overflow-wrap: anywhere;
-    }
-
-    .green { color: var(--green); }
-    .red { color: var(--red); }
-    .blue { color: var(--blue-dark); }
-
-    .panel {
-      padding: 21px;
-      margin-bottom: 16px;
-      border: 1px solid #e8edf3;
-      border-radius: 22px;
-      background: rgba(255,255,255,.96);
-      box-shadow: 0 5px 18px rgba(99,137,177,.06);
-    }
-
-    .panel-heading {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin: 0 0 19px;
-      color: #526c89;
-      font-size: 16px;
-      font-weight: 750;
-    }
-
-    .heading-icon {
-      display: grid;
-      place-items: center;
-      width: 31px;
-      height: 31px;
-      border-radius: 11px;
-      background: #edf6ff;
-      color: #78a7d6;
-      font-size: 16px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .field label {
-      display: block;
-      margin-bottom: 8px;
-      color: #71869e;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    input, select {
-      width: 100%;
-      min-height: 47px;
-      padding: 12px 13px;
-      border: 1px solid #e1eaf4;
-      border-radius: 13px;
-      outline: none;
-      background: #f9fbfe;
-      color: #52647b;
-      font-family: inherit;
-      font-size: 14px;
-    }
-
-    input:focus, select:focus {
-      border-color: #9bc6ef;
-      background: white;
-      box-shadow: 0 0 0 3px rgba(155,198,239,.15);
-    }
-
-    input::placeholder { color: #b2bfcd; }
-
-    .full { grid-column: 1 / -1; }
-
-    button, .sheet-link {
-      display: block;
-      width: 100%;
-      min-height: 48px;
-      padding: 14px;
-      border: 0;
-      border-radius: 14px;
-      background: linear-gradient(135deg,#8cbce9,#6c9fd5);
-      box-shadow: 0 5px 13px rgba(108,159,213,.2);
-      color: white;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: .4px;
-      text-align: center;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    button:disabled { opacity: .6; cursor: wait; }
-
-    #status {
-      min-height: 18px;
-      margin-top: 11px;
-      font-size: 12px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border-radius: 12px;
-    }
-
-    table {
-      width: 100%;
-      min-width: 690px;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    th, td {
-      padding: 13px 11px;
-      border-bottom: 1px solid #edf1f6;
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    th {
-      background: #f0f7ff;
-      color: #7189a5;
-      font-size: 11px;
-    }
-
-    td:nth-child(n+4) { text-align: right; }
-
-    .empty {
-      padding: 28px;
-      color: #a1afbf;
-      text-align: center !important;
-    }
-
-    .sheet-description {
-      margin: -7px 0 16px;
-      color: #9aaabd;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    .footer {
-      padding: 14px 8px;
-      color: #a1afbf;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    .footer span { color: #b28c74; }
-
-    @media(max-width:650px) {
-      body { padding: 12px 10px 25px; }
-
-      .hero {
-        padding: 20px 17px;
-        border-radius: 22px;
-      }
-
-      .hero h1 { font-size: 21px; }
-      .hero p { max-width: 220px; font-size: 12px; }
-
-      .mascot {
-        flex-basis: 112px;
-        width: 112px;
-        height: 112px;
-      }
-
-      .cards {
-        grid-template-columns: 1fr;
-        gap: 9px;
-      }
-
-      .card { padding: 15px 17px; }
-      .card-label { margin-bottom: 6px; }
-      .card-value { font-size: 20px; }
-
-      .panel {
-        padding: 18px 14px;
-        border-radius: 19px;
-      }
-
-      .form-grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
-      .full { grid-column: auto; }
-    }
-
-    @media(max-width:360px) {
-      .mascot {
-        flex-basis: 90px;
-        width: 90px;
-        height: 90px;
-      }
-
-      .hero h1 { font-size: 19px; }
-    }
-
-    @media(prefers-reduced-motion: reduce) {
-      .mascot, .capy-body, .capy-eyes, .capy-hand,
-      .coin, .orange-leaf {
-        animation: none !important;
-      }
-    }
-  </style>
-</head>
-
-<body>
-<div class="container">
-
-  <header class="hero">
-    <div class="hero-content">
-      <div class="brand">TRACK MONEY ♡</div>
-      <h1>Halo, pengelola uang!</h1>
-      <p>Catat uang masuk dan keluar, biar keuangan tetap rapi.</p>
-      <div class="month-label" id="bulanAktif">Memuat bulan...</div>
-    </div>
-
-    <svg class="mascot" viewBox="0 0 160 160"
-      xmlns="http://www.w3.org/2000/svg" role="img"
-      aria-label="Capybara lucu memegang koin">
-
-      <defs>
-        <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#e2b995"/>
-          <stop offset=".55" stop-color="#bd8e6b"/>
-          <stop offset="1" stop-color="#986c50"/>
-        </linearGradient>
-        <linearGradient id="coinGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#fff0a0"/>
-          <stop offset=".5" stop-color="#f4bd42"/>
-          <stop offset="1" stop-color="#c98724"/>
-        </linearGradient>
-        <linearGradient id="orangeColor" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffc45b"/>
-          <stop offset="1" stop-color="#ed7e24"/>
-        </linearGradient>
-      </defs>
-
-      <ellipse cx="79" cy="146" rx="48" ry="7" fill="#85a9cc" opacity=".25"/>
-
-      <g class="orange-leaf">
-        <path d="M75 34 Q57 13 43 22 Q51 39 75 39Z" fill="#69a96b"/>
-        <path d="M76 34 Q82 12 101 17 Q98 35 76 39Z" fill="#83bd79"/>
-        <path d="M75 35 Q72 18 79 12" fill="none" stroke="#568e5c" stroke-width="2"/>
-      </g>
-
-      <circle cx="75" cy="36" r="17" fill="url(#orangeColor)"/>
-      <circle cx="69" cy="30" r="5" fill="#fff0bd" opacity=".3"/>
-
-      <g class="capy-body">
-        <ellipse cx="42" cy="57" rx="13" ry="16" fill="#a8795a"/>
-        <ellipse cx="42" cy="58" rx="7" ry="9" fill="#e4b6a0"/>
-        <ellipse cx="108" cy="57" rx="13" ry="16" fill="#a8795a"/>
-        <ellipse cx="108" cy="58" rx="7" ry="9" fill="#e4b6a0"/>
-
-        <ellipse cx="76" cy="100" rx="48" ry="43" fill="url(#fur)"/>
-        <ellipse cx="76" cy="113" rx="31" ry="24" fill="#d5aa86" opacity=".55"/>
-        <ellipse cx="77" cy="77" rx="37" ry="31" fill="#d3a27d"/>
-        <ellipse cx="91" cy="91" rx="23" ry="17" fill="#e8c6a7"/>
-
-        <g class="capy-eyes">
-          <ellipse cx="62" cy="74" rx="3.4" ry="4.2" fill="#49362d"/>
-          <ellipse cx="91" cy="74" rx="3.4" ry="4.2" fill="#49362d"/>
-        </g>
-
-        <ellipse cx="50" cy="87" rx="8" ry="5" fill="#eea4a0" opacity=".75"/>
-        <ellipse cx="103" cy="87" rx="8" ry="5" fill="#eea4a0" opacity=".75"/>
-        <ellipse cx="103" cy="91" rx="6" ry="4.5" fill="#60483a"/>
-
-        <path d="M91 99 Q98 105 106 99" fill="none"
-          stroke="#805b48" stroke-width="2.2" stroke-linecap="round"/>
-
-        <ellipse cx="48" cy="132" rx="15" ry="9" fill="#946b50"/>
-        <ellipse cx="101" cy="132" rx="15" ry="9" fill="#946b50"/>
-        <ellipse cx="43" cy="111" rx="12" ry="8" fill="#b98765"
-          transform="rotate(-25 43 111)"/>
-
-        <g class="capy-hand">
-          <path d="M108 106 Q120 96 121 83"
-            fill="none" stroke="#a87959" stroke-width="12"
-            stroke-linecap="round"/>
-          <ellipse cx="121" cy="80" rx="8" ry="9" fill="#c99a76"/>
-        </g>
-      </g>
-
-      <g class="coin">
-        <circle cx="39" cy="103" r="16" fill="#b77a25"/>
-        <circle cx="39" cy="101" r="15" fill="url(#coinGold)" stroke="#fff0a0" stroke-width="2"/>
-        <text x="39" y="107" text-anchor="middle"
-          font-size="16" font-weight="900" fill="#98621c">$</text>
-      </g>
-    </svg>
-  </header>
-
-  <section class="cards">
-    <div class="card">
-      <p class="card-label">☁ Total Pemasukan</p>
-      <h2 class="card-value green" id="totalMasuk">Rp0</h2>
-    </div>
-    <div class="card">
-      <p class="card-label">♡ Total Pengeluaran</p>
-      <h2 class="card-value red" id="totalKeluar">Rp0</h2>
-    </div>
-    <div class="card">
-      <p class="card-label">✦ Saldo Akhir</p>
-      <h2 class="card-value blue" id="saldo">Rp0</h2>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h3 class="panel-heading">
-      <span class="heading-icon">＋</span>
-      Tambah Transaksi
-    </h3>
-
-    <form id="formTransaksi">
-      <div class="form-grid">
-        <div class="field">
-          <label for="tanggal">Tanggal</label>
-          <input type="date" id="tanggal" required>
-        </div>
-
-        <div class="field">
-          <label for="kategori">Kategori</label>
-          <select id="kategori" required>
-            <option value="">Pilih Kategori</option>
-            <option>Jajan</option>
-            <option>Cicilan</option>
-            <option>Investasi</option>
-            <option>Ongkos Suami</option>
-            <option>Ongkos Istri</option>
-            <option>Belanja Bulanan</option>
-            <option>Gaji Suami</option>
-            <option>Gaji Istri</option>
-            <option>Belanja Online</option>
-            <option>Paket Data,Listrik,Wifi</option>
-            <option>Hiburan</option>
-          </select>
-        </div>
-
-        <div class="field full">
-          <label for="keterangan">Keterangan</label>
-          <input type="text" id="keterangan"
-            placeholder="Contoh: belanja kebutuhan rumah"
-            maxlength="200" required>
-        </div>
-
-        <div class="field">
-          <label for="pemasukan">Pemasukan (Rp)</label>
-          <input type="number" id="pemasukan"
-            min="0" step="1" value="0">
-        </div>
-
-        <div class="field">
-          <label for="pengeluaran">Pengeluaran (Rp)</label>
-          <input type="number" id="pengeluaran"
-            min="0" step="1" value="0">
-        </div>
-
-        <div class="full">
-          <button type="submit" id="btnSimpan">SIMPAN TRANSAKSI ♡</button>
-          <div id="status" role="status" aria-live="polite"></div>
-        </div>
-      </div>
-    </form>
-  </section>
-
-  <section class="panel">
-    <h3 class="panel-heading">
-      <span class="heading-icon">♡</span>
-      Riwayat Transaksi
-    </h3>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Tanggal</th>
-            <th>Kategori</th>
-            <th>Keterangan</th>
-            <th>Pemasukan</th>
-            <th>Pengeluaran</th>
-            <th>Saldo</th>
-          </tr>
-        </thead>
-        <tbody id="tabelData">
-          <tr><td colspan="6" class="empty">Memuat data...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h3 class="panel-heading">
-      <span class="heading-icon">▣</span>
-      Spreadsheet Pribadi
-    </h3>
-    <p class="sheet-description">
-      File keuangan pribadi untuk bulan yang sedang berjalan.
-    </p>
-    <a id="linkSpreadsheet" class="sheet-link"
-      href="#" target="_blank" rel="noopener" style="display:none">
-      BUKA SPREADSHEET
-    </a>
-  </section>
-
-  <footer class="footer">
-    TRACK MONEY · Made with <span>♡</span> and a little capybara
-  </footer>
-</div>
-
 <script>
   const $ = id => document.getElementById(id);
 
-  const API_URL =
-    'https://script.google.com/macros/s/AKfycbzdDkD9GmvL-Y2n_tUKUoc-KSqlghToq3gIR5Cf-STEC8i3PrO0V1RdxH_FmpFzhbj8/exec';
+  // ========================================
+  // PENGATURAN GOOGLE
+  // ========================================
+
+  const GOOGLE_CLIENT_ID =
+    '211251096719-fn5kqe2td1qu2oml26l1du4ngp222pkt.apps.googleusercontent.com';
+
+  const GOOGLE_SCOPE =
+    'https://www.googleapis.com/auth/drive.file';
+
+  const TIMEZONE = 'Asia/Jakarta';
+  const SHEET_NAME = 'Transaksi';
+  const FILE_PREFIX = 'Track Money - ';
+
+  let tokenClient = null;
+  let accessToken = '';
+  let tokenExpiresAt = 0;
+  let currentSpreadsheet = null;
 
   const rupiah = angka =>
     'Rp' + Number(angka || 0).toLocaleString('id-ID');
@@ -635,134 +34,580 @@
     })[char]);
   }
 
-  function tampilkanStatus(pesan, warna) {
+  function tampilkanStatus(pesan, warna = '#6c9fd5') {
     $('status').textContent = pesan;
     $('status').style.color = warna;
   }
 
- 
-function panggilAPI(action, payload = null) {
-  return new Promise((resolve, reject) => {
-    const callbackName =
-      'trackMoneyCallback_' + Date.now() + '_' +
-      Math.floor(Math.random() * 1000000);
+  // ========================================
+  // TOMBOL HUBUNGKAN GOOGLE
+  // ========================================
 
-    const params = new URLSearchParams();
-    params.set('api', '1');
-    params.set('action', action);
-    params.set('callback', callbackName);
-    params.set('_', Date.now().toString());
+  function buatPanelGoogle() {
+    const panel = document.createElement('section');
+    panel.className = 'panel';
+    panel.innerHTML = `
+      <h3 class="panel-heading">
+        <span class="heading-icon">G</span>
+        Hubungkan Akun Google
+      </h3>
+      <p class="sheet-description">
+        Hubungkan akun Google untuk menyimpan transaksi
+        ke spreadsheet pribadi di Google Drive kamu.
+      </p>
+      <button type="button" id="btnGoogle" disabled>
+        MENYIAPKAN GOOGLE...
+      </button>
+      <div id="googleStatus"
+        style="margin-top:11px;font-size:12px;line-height:1.6">
+        Menyiapkan koneksi Google...
+      </div>
+    `;
 
-    if (payload !== null) {
-      params.set('payload', JSON.stringify(payload));
-    }
+    const cards = document.querySelector('.cards');
+    cards.parentNode.insertBefore(panel, cards);
 
+    $('btnGoogle').addEventListener('click', hubungkanGoogle);
+  }
+
+  function statusGoogle(pesan, warna = '#91a2b7') {
+    $('googleStatus').textContent = pesan;
+    $('googleStatus').style.color = warna;
+  }
+
+  function siapkanGoogle() {
     const script = document.createElement('script');
-    let selesai = false;
-    let timeout;
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
 
-    const bersihkan = () => {
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
+    script.onload = () => {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: GOOGLE_SCOPE,
+        callback: async response => {
+          if (response.error) {
+            statusGoogle(
+              'Gagal menghubungkan Google: ' + response.error,
+              '#df8793'
+            );
+            return;
+          }
 
-      try {
-        delete window[callbackName];
-      } catch (error) {
-        window[callbackName] = undefined;
-      }
+          accessToken = response.access_token;
+          tokenExpiresAt =
+            Date.now() + (Number(response.expires_in || 3600) - 60) * 1000;
 
-      if (timeout) clearTimeout(timeout);
-    };
+          $('btnGoogle').textContent = 'GOOGLE TERHUBUNG';
+          statusGoogle('Google berhasil terhubung. Memuat data...', '#56ae91');
 
-    timeout = setTimeout(() => {
-      if (selesai) return;
-      selesai = true;
-      bersihkan();
-      reject(new Error('Koneksi ke server melewati batas waktu.'));
-    }, 30000);
+          try {
+            currentSpreadsheet = await getSpreadsheetBulanIni();
+            await Promise.all([muatData(), muatSpreadsheet()]);
 
-    window[callbackName] = result => {
-      if (selesai) return;
-      selesai = true;
-      bersihkan();
+            statusGoogle(
+              'Akun Google terhubung dan spreadsheet siap digunakan.',
+              '#56ae91'
+            );
+          } catch (error) {
+            statusGoogle(error.message, '#df8793');
+          }
+        }
+      });
 
-      if (result && result.success === false) {
-        reject(new Error(result.error || 'Terjadi kesalahan.'));
-        return;
-      }
-
-      resolve(result);
+      $('btnGoogle').disabled = false;
+      $('btnGoogle').textContent = 'HUBUNGKAN GOOGLE';
+      statusGoogle('Siap. Tekan tombol untuk memilih akun Google.');
     };
 
     script.onerror = () => {
-      if (selesai) return;
-      selesai = true;
-      bersihkan();
-      reject(new Error(
-        'Tidak dapat menghubungi server Apps Script.'
-      ));
+      statusGoogle(
+        'Tidak dapat memuat layanan Google. Periksa koneksi internet.',
+        '#df8793'
+      );
     };
 
-    script.async = true;
-    script.src = API_URL + '?' + params.toString();
     document.head.appendChild(script);
-  });
-}
+  }
 
+  function hubungkanGoogle() {
+    if (!tokenClient) {
+      statusGoogle('Google belum siap. Tunggu sebentar.');
+      return;
+    }
+
+    $('btnGoogle').disabled = true;
+    $('btnGoogle').textContent = 'MENGHUBUNGKAN...';
+
+    try {
+      tokenClient.requestAccessToken({
+        prompt: 'select_account'
+      });
+    } catch (error) {
+      $('btnGoogle').disabled = false;
+      $('btnGoogle').textContent = 'HUBUNGKAN GOOGLE';
+      statusGoogle(error.message, '#df8793');
+    }
+
+    setTimeout(() => {
+      $('btnGoogle').disabled = false;
+      if (accessToken) {
+        $('btnGoogle').textContent = 'PILIH / HUBUNGKAN ULANG AKUN';
+      } else {
+        $('btnGoogle').textContent = 'HUBUNGKAN GOOGLE';
+      }
+    }, 1500);
+  }
+
+  // ========================================
+  // KONEKSI GOOGLE API
+  // ========================================
+
+  async function googleAPI(url, options = {}) {
+    if (!accessToken || Date.now() >= tokenExpiresAt) {
+      accessToken = '';
+      throw new Error(
+        'Sesi Google berakhir. Tekan HUBUNGKAN GOOGLE untuk melanjutkan.'
+      );
+    }
+
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        Authorization: 'Bearer ' + accessToken
+      }
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        accessToken = '';
+      }
+
+      const message =
+        result.error?.message || 'Permintaan Google API gagal.';
+
+      throw new Error(message);
+    }
+
+    return result;
+  }
+
+  // ========================================
+  // INFORMASI BULAN INDONESIA
+  // ========================================
+
+  function getInfoBulan(offset = 0) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: TIMEZONE,
+      year: 'numeric',
+      month: 'numeric'
+    }).formatToParts(new Date());
+
+    const tahunSekarang =
+      Number(parts.find(x => x.type === 'year').value);
+
+    const bulanSekarang =
+      Number(parts.find(x => x.type === 'month').value);
+
+    const date = new Date(
+      Date.UTC(tahunSekarang, bulanSekarang - 1 + offset, 1)
+    );
+
+    const tahun = date.getUTCFullYear();
+    const bulan = date.getUTCMonth() + 1;
+
+    const namaBulan = [
+      'Januari', 'Februari', 'Maret', 'April',
+      'Mei', 'Juni', 'Juli', 'Agustus',
+      'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    return {
+      key: tahun + '_' + String(bulan).padStart(2, '0'),
+      nama: namaBulan[bulan - 1] + ' ' + tahun,
+      tahun,
+      bulan
+    };
+  }
+
+  function tanggalHariIni() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+
+    return parts;
+  }
 
   function aturTanggal() {
-    const now = new Date();
-    const offset = now.getTimezoneOffset();
-    $('tanggal').value =
-      new Date(now.getTime() - offset * 60000)
-        .toISOString().slice(0, 10);
+    $('tanggal').value = tanggalHariIni();
   }
 
   function tampilkanTanggal(value) {
     const text = String(value || '');
+
     if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
       const [y, m, d] = text.split('-');
       return d + '/' + m + '/' + y;
     }
+
     return text;
   }
 
-  async function muatSpreadsheet() {
-    try {
-      const result = await panggilAPI('getSpreadsheet');
-      const data = result.data;
+  // ========================================
+  // MENCARI SPREADSHEET MILIK APLIKASI
+  // ========================================
 
-      if (!data || !data.url) {
-        throw new Error('Link spreadsheet tidak ditemukan.');
+  async function daftarSpreadsheet() {
+    let files = [];
+    let pageToken = '';
+
+    do {
+      const params = new URLSearchParams({
+        q:
+          "name contains '" + FILE_PREFIX +
+          "' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",
+        pageSize: '1000',
+        fields: 'nextPageToken,files(id,name,webViewLink)',
+        spaces: 'drive'
+      });
+
+      if (pageToken) {
+        params.set('pageToken', pageToken);
       }
 
-      $('linkSpreadsheet').href = data.url;
-      $('linkSpreadsheet').style.display = 'block';
-
-    } catch (error) {
-      tampilkanStatus(
-        'Gagal memuat spreadsheet: ' + error.message,
-        '#df8793'
+      const result = await googleAPI(
+        'https://www.googleapis.com/drive/v3/files?' + params.toString()
       );
-    }
+
+      files = files.concat(result.files || []);
+      pageToken = result.nextPageToken || '';
+
+    } while (pageToken);
+
+    return files;
   }
 
+  // ========================================
+  // MEMBACA SALDO BULAN SEBELUMNYA
+  // ========================================
+
+  async function ambilSaldoBulanSebelumnya(files, bulanSekarang) {
+    for (let i = 1; i <= 120; i++) {
+      const info = getInfoBulan(-i);
+      if (info.key === bulanSekarang.key) continue;
+
+      const namaFile = FILE_PREFIX + info.nama;
+
+      const file = files.find(x => x.name === namaFile);
+      if (!file) continue;
+
+      const result = await googleAPI(
+        'https://sheets.googleapis.com/v4/spreadsheets/' +
+        file.id + '/values/Transaksi!A:F'
+      );
+
+      const rows = result.values || [];
+
+      if (rows.length < 2) continue;
+
+      const lastRow = rows[rows.length - 1];
+      return Number(lastRow[5]) || 0;
+    }
+
+    return 0;
+  }
+
+  // ========================================
+  // MEMBUAT SPREADSHEET BARU
+  // ========================================
+
+  async function buatSpreadsheet(info, saldoAwal) {
+    const created = await googleAPI(
+      'https://sheets.googleapis.com/v4/spreadsheets',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          properties: {
+            title: FILE_PREFIX + info.nama,
+            timeZone: TIMEZONE
+          },
+          sheets: [{
+            properties: {
+              sheetId: 0,
+              title: SHEET_NAME,
+              gridProperties: {
+                frozenRowCount: 1
+              }
+            }
+          }]
+        })
+      }
+    );
+
+    const id = created.spreadsheetId;
+
+    await googleAPI(
+      'https://sheets.googleapis.com/v4/spreadsheets/' +
+      id + '/values/Transaksi!A1:F2?valueInputOption=RAW',
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          values: [
+            [
+              'Tanggal',
+              'Kategori',
+              'Keterangan',
+              'Pemasukan',
+              'Pengeluaran',
+              'Saldo'
+            ],
+            [
+              info.tahun + '-' +
+              String(info.bulan).padStart(2, '0') + '-01',
+              'Saldo Awal',
+              'Saldo dari bulan sebelumnya',
+              0,
+              0,
+              saldoAwal
+            ]
+          ]
+        })
+      }
+    );
+
+    await googleAPI(
+      'https://sheets.googleapis.com/v4/spreadsheets/' +
+      id + ':batchUpdate',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          requests: [
+            {
+              repeatCell: {
+                range: {
+                  sheetId: 0,
+                  startRowIndex: 0,
+                  endRowIndex: 1
+                },
+                cell: {
+                  userEnteredFormat: {
+                    backgroundColor: {
+                      red: 0.86,
+                      green: 0.92,
+                      blue: 0.98
+                    },
+                    textFormat: {
+                      bold: true
+                    }
+                  }
+                },
+                fields: 'userEnteredFormat(backgroundColor,textFormat)'
+              }
+            },
+            {
+              updateDimensionProperties: {
+                range: {
+                  sheetId: 0,
+                  dimension: 'COLUMNS',
+                  startIndex: 0,
+                  endIndex: 1
+                },
+                properties: { pixelSize: 115 },
+                fields: 'pixelSize'
+              }
+            },
+            {
+              updateDimensionProperties: {
+                range: {
+                  sheetId: 0,
+                  dimension: 'COLUMNS',
+                  startIndex: 1,
+                  endIndex: 2
+                },
+                properties: { pixelSize: 150 },
+                fields: 'pixelSize'
+              }
+            },
+            {
+              updateDimensionProperties: {
+                range: {
+                  sheetId: 0,
+                  dimension: 'COLUMNS',
+                  startIndex: 2,
+                  endIndex: 3
+                },
+                properties: { pixelSize: 230 },
+                fields: 'pixelSize'
+              }
+            }
+          ]
+        })
+      }
+    );
+
+    return {
+      id,
+      name: created.properties.title,
+      url: created.spreadsheetUrl ||
+        'https://docs.google.com/spreadsheets/d/' + id + '/edit'
+    };
+  }
+
+  // ========================================
+  // MEMASTIKAN SPREADSHEET BULAN INI ADA
+  // ========================================
+
+  async function getSpreadsheetBulanIni() {
+    const info = getInfoBulan();
+    const files = await daftarSpreadsheet();
+    const namaFile = FILE_PREFIX + info.nama;
+
+    const existing = files.find(x => x.name === namaFile);
+
+    if (existing) {
+      const result = await googleAPI(
+        'https://sheets.googleapis.com/v4/spreadsheets/' +
+        existing.id + '/values/Transaksi!A1:F2'
+      );
+
+      const rows = result.values || [];
+
+      if (!rows.length || rows[0][0] !== 'Tanggal') {
+        const saldoAwal =
+          await ambilSaldoBulanSebelumnya(files, info);
+
+        await googleAPI(
+          'https://sheets.googleapis.com/v4/spreadsheets/' +
+          existing.id + '/values/Transaksi!A1:F2?valueInputOption=RAW',
+          {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              values: [
+                [
+                  'Tanggal',
+                  'Kategori',
+                  'Keterangan',
+                  'Pemasukan',
+                  'Pengeluaran',
+                  'Saldo'
+                ],
+                [
+                  info.tahun + '-' +
+                  String(info.bulan).padStart(2, '0') + '-01',
+                  'Saldo Awal',
+                  'Saldo dari bulan sebelumnya',
+                  0,
+                  0,
+                  saldoAwal
+                ]
+              ]
+            })
+          }
+        );
+      }
+
+      return {
+        id: existing.id,
+        name: existing.name,
+        url: existing.webViewLink ||
+          'https://docs.google.com/spreadsheets/d/' +
+          existing.id + '/edit'
+      };
+    }
+
+    const saldoAwal =
+      await ambilSaldoBulanSebelumnya(files, info);
+
+    return await buatSpreadsheet(info, saldoAwal);
+  }
+
+  // ========================================
+  // MEMUAT LINK SPREADSHEET
+  // ========================================
+
+  async function muatSpreadsheet() {
+    if (!currentSpreadsheet) return;
+
+    $('linkSpreadsheet').href = currentSpreadsheet.url;
+    $('linkSpreadsheet').style.display = 'block';
+  }
+
+  // ========================================
+  // MEMUAT DATA TRANSAKSI
+  // ========================================
+
   async function muatData() {
+    if (!currentSpreadsheet) return;
+
     $('tabelData').innerHTML = `
       <tr><td colspan="6" class="empty">Memuat data...</td></tr>
     `;
 
     try {
-      const result = await panggilAPI('getData');
-      const data = result.data;
+      const result = await googleAPI(
+        'https://sheets.googleapis.com/v4/spreadsheets/' +
+        currentSpreadsheet.id + '/values/Transaksi!A2:F'
+      );
 
-      $('bulanAktif').textContent = 'Periode ' + (data.periode || '');
-      $('totalMasuk').textContent = rupiah(data.pemasukan);
-      $('totalKeluar').textContent = rupiah(data.pengeluaran);
-      $('saldo').textContent = rupiah(data.saldo);
+      const rows = result.values || [];
 
-      if (!data.transaksi || data.transaksi.length === 0) {
+      let totalMasuk = 0;
+      let totalKeluar = 0;
+      let saldo = 0;
+      const transaksi = [];
+
+      rows.forEach(row => {
+        const kategori = String(row[1] || '');
+        const rowSaldo = Number(row[5]) || 0;
+
+        if (kategori === 'Saldo Awal') {
+          saldo = rowSaldo;
+          return;
+        }
+
+        const pemasukan = Number(row[3]) || 0;
+        const pengeluaran = Number(row[4]) || 0;
+
+        totalMasuk += pemasukan;
+        totalKeluar += pengeluaran;
+        saldo = rowSaldo;
+
+        transaksi.push({
+          tanggal: String(row[0] || ''),
+          kategori,
+          keterangan: String(row[2] || ''),
+          pemasukan,
+          pengeluaran,
+          saldo: rowSaldo
+        });
+      });
+
+      $('bulanAktif').textContent =
+        'Periode ' + getInfoBulan().nama;
+
+      $('totalMasuk').textContent = rupiah(totalMasuk);
+      $('totalKeluar').textContent = rupiah(totalKeluar);
+      $('saldo').textContent = rupiah(saldo);
+
+      if (!transaksi.length) {
         $('tabelData').innerHTML = `
           <tr><td colspan="6" class="empty">
             Belum ada transaksi. Yuk mulai mencatat ♡
@@ -771,7 +616,9 @@ function panggilAPI(action, payload = null) {
         return;
       }
 
-      $('tabelData').innerHTML = data.transaksi.map(item => `
+      transaksi.reverse();
+
+      $('tabelData').innerHTML = transaksi.map(item => `
         <tr>
           <td>${escapeHTML(tampilkanTanggal(item.tanggal))}</td>
           <td>${escapeHTML(item.kategori)}</td>
@@ -786,12 +633,28 @@ function panggilAPI(action, payload = null) {
       $('tabelData').innerHTML = `
         <tr><td colspan="6" class="empty">Gagal memuat data.</td></tr>
       `;
-      tampilkanStatus('Gagal memuat: ' + error.message, '#df8793');
+
+      tampilkanStatus(
+        'Gagal memuat data: ' + error.message,
+        '#df8793'
+      );
     }
   }
 
+  // ========================================
+  // SIMPAN TRANSAKSI
+  // ========================================
+
   $('formTransaksi').addEventListener('submit', async function(e) {
     e.preventDefault();
+
+    if (!accessToken || !currentSpreadsheet) {
+      tampilkanStatus(
+        'Hubungkan akun Google terlebih dahulu.',
+        '#df8793'
+      );
+      return;
+    }
 
     const pemasukan = Number($('pemasukan').value || 0);
     const pengeluaran = Number($('pengeluaran').value || 0);
@@ -833,20 +696,94 @@ function panggilAPI(action, payload = null) {
       return;
     }
 
+    const info = getInfoBulan();
+
+    if (!data.tanggal.startsWith(
+      info.tahun + '-' + String(info.bulan).padStart(2, '0')
+    )) {
+      tampilkanStatus(
+        'Tanggal transaksi harus berada di bulan berjalan.',
+        '#df8793'
+      );
+      return;
+    }
+
     const btn = $('btnSimpan');
     btn.disabled = true;
     btn.textContent = 'MENYIMPAN...';
+
     tampilkanStatus('Menyimpan transaksi...', '#6c9fd5');
 
     try {
-      const result = await panggilAPI('save', data);
+      const result = await googleAPI(
+        'https://sheets.googleapis.com/v4/spreadsheets/' +
+        currentSpreadsheet.id + '/values/Transaksi!A:F:append' +
+        '?valueInputOption=RAW&insertDataOption=INSERT_ROWS',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            values: [[
+              data.tanggal,
+              data.kategori,
+              data.keterangan,
+              pemasukan,
+              pengeluaran,
+              ''
+            ]]
+          })
+        }
+      );
 
-      if (!result || result.success !== true) {
-        throw new Error('Transaksi belum berhasil disimpan.');
+      // Hitung ulang saldo berdasarkan baris yang baru tersimpan.
+      const read = await googleAPI(
+        'https://sheets.googleapis.com/v4/spreadsheets/' +
+        currentSpreadsheet.id + '/values/Transaksi!A2:F'
+      );
+
+      const rows = read.values || [];
+      let saldoSebelumnya = 0;
+
+      if (rows.length >= 2) {
+        saldoSebelumnya =
+          Number(rows[rows.length - 2][5]) || 0;
+      } else if (rows.length === 1) {
+        saldoSebelumnya = Number(rows[0][5]) || 0;
+      }
+
+      const saldoBaru =
+        saldoSebelumnya + pemasukan - pengeluaran;
+
+      const updatedRange = result.updates?.updatedRange;
+
+      if (updatedRange) {
+        const match = updatedRange.match(/(\d+):/);
+
+        if (match) {
+          const rowNumber = Number(match[1]);
+
+          await googleAPI(
+            'https://sheets.googleapis.com/v4/spreadsheets/' +
+            currentSpreadsheet.id +
+            '/values/Transaksi!F' + rowNumber +
+            '?valueInputOption=RAW',
+            {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                values: [[saldoBaru]]
+              })
+            }
+          );
+        }
       }
 
       tampilkanStatus(
-        result.pesan || 'Transaksi berhasil disimpan!',
+        'Transaksi berhasil disimpan!',
         '#56ae91'
       );
 
@@ -855,10 +792,13 @@ function panggilAPI(action, payload = null) {
       $('pengeluaran').value = 0;
       aturTanggal();
 
-      await Promise.all([muatData(), muatSpreadsheet()]);
+      await muatData();
 
     } catch (error) {
-      tampilkanStatus('Gagal menyimpan: ' + error.message, '#df8793');
+      tampilkanStatus(
+        'Gagal menyimpan: ' + error.message,
+        '#df8793'
+      );
 
     } finally {
       btn.disabled = false;
@@ -866,9 +806,14 @@ function panggilAPI(action, payload = null) {
     }
   });
 
+  // ========================================
+  // MULAI APLIKASI
+  // ========================================
+
   aturTanggal();
-  muatData();
-  muatSpreadsheet();
+  buatPanelGoogle();
+  siapkanGoogle();
+
+  $('bulanAktif').textContent =
+    'Periode ' + getInfoBulan().nama;
 </script>
-</body>
-</html>
