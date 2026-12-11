@@ -640,71 +640,76 @@
     $('status').style.color = warna;
   }
 
-  function panggilAPI(action, payload = null) {
-    return new Promise((resolve, reject) => {
-      const callbackName =
-        'trackMoneyCallback_' + Date.now() + '_' +
-        Math.floor(Math.random() * 1000000);
+ 
+function panggilAPI(action, payload = null) {
+  return new Promise((resolve, reject) => {
+    const callbackName =
+      'trackMoneyCallback_' + Date.now() + '_' +
+      Math.floor(Math.random() * 1000000);
 
-      const params = new URLSearchParams();
-      params.set('api', '1');
-      params.set('action', action);
-      params.set('callback', callbackName);
+    const params = new URLSearchParams();
+    params.set('api', '1');
+    params.set('action', action);
+    params.set('callback', callbackName);
+    params.set('_', Date.now().toString());
 
-      if (payload !== null) {
-        params.set('payload', JSON.stringify(payload));
+    if (payload !== null) {
+      params.set('payload', JSON.stringify(payload));
+    }
+
+    const script = document.createElement('script');
+    let selesai = false;
+    let timeout;
+
+    const bersihkan = () => {
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
       }
 
-      const script = document.createElement('script');
-      let selesai = false;
+      try {
+        delete window[callbackName];
+      } catch (error) {
+        window[callbackName] = undefined;
+      }
 
-      const bersihkan = () => {
-        if (script.parentNode) script.parentNode.removeChild(script);
+      if (timeout) clearTimeout(timeout);
+    };
 
-        try {
-          delete window[callbackName];
-        } catch (error) {
-          window[callbackName] = undefined;
-        }
+    timeout = setTimeout(() => {
+      if (selesai) return;
+      selesai = true;
+      bersihkan();
+      reject(new Error('Koneksi ke server melewati batas waktu.'));
+    }, 30000);
 
-        clearTimeout(timeout);
-      };
+    window[callbackName] = result => {
+      if (selesai) return;
+      selesai = true;
+      bersihkan();
 
-      const timeout = setTimeout(() => {
-        if (selesai) return;
-        selesai = true;
-        bersihkan();
-        reject(new Error(
-          'Waktu koneksi habis. Periksa koneksi internet dan akses Google kamu.'
-        ));
-      }, 30000);
+      if (result && result.success === false) {
+        reject(new Error(result.error || 'Terjadi kesalahan.'));
+        return;
+      }
 
-      window[callbackName] = result => {
-        if (selesai) return;
-        selesai = true;
-        bersihkan();
+      resolve(result);
+    };
 
-        if (result && result.success === false) {
-          reject(new Error(result.error || 'Terjadi kesalahan.'));
-          return;
-        }
+    script.onerror = () => {
+      if (selesai) return;
+      selesai = true;
+      bersihkan();
+      reject(new Error(
+        'Tidak dapat menghubungi server Apps Script.'
+      ));
+    };
 
-        resolve(result);
-      };
+    script.async = true;
+    script.src = API_URL + '?' + params.toString();
+    document.head.appendChild(script);
+  });
+}
 
-      script.onerror = () => {
-        if (selesai) return;
-        selesai = true;
-        bersihkan();
-        reject(new Error(
-          'Tidak dapat menghubungi server. Periksa URL dan izin Apps Script.'
-        ));
-      };
-
-      script.src = API_URL + '?' + params.toString();
-      document.head.appendChild(script);
-    });
-  }
 
   function aturTanggal() {
     const now = new Date();
