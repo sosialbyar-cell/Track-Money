@@ -11,9 +11,9 @@
 
   <title>Track Money</title>
 
-  <!-- Icon dompet pilihan -->
-  <link rel="icon" type="image/png" href="https://i.ibb.co.com/8gtZpM6M/Pastel-Wallet-and-Coin-Tracker-Icon.png">
-  <link rel="apple-touch-icon" href="https://i.ibb.co.com/8gtZpM6M/Pastel-Wallet-and-Coin-Tracker-Icon.png">
+  <!-- IKON BARU TRACK MONEY -->
+  <link rel="icon" type="image/png" href="./icon.png?v=2">
+  <link rel="apple-touch-icon" href="./icon.png?v=2">
   <link rel="manifest" href="./manifest.json">
 
   <style>
@@ -103,7 +103,7 @@
       font-weight: 700;
     }
 
-    /* CAPYBARA ANIMASI */
+    /* ANIMASI CAPYBARA */
     .mascot {
       position: relative;
       z-index: 1;
@@ -398,6 +398,7 @@
         width: 90px;
         height: 90px;
       }
+
       .hero h1 { font-size: 19px; }
     }
 
@@ -421,7 +422,6 @@
       <div class="month-label" id="bulanAktif">Memuat bulan...</div>
     </div>
 
-    <!-- Capybara animasi -->
     <svg class="mascot" viewBox="0 0 160 160"
       xmlns="http://www.w3.org/2000/svg" role="img"
       aria-label="Capybara lucu memegang koin">
@@ -445,56 +445,43 @@
 
       <ellipse cx="79" cy="146" rx="48" ry="7" fill="#85a9cc" opacity=".25"/>
 
-      <!-- Daun jeruk -->
       <g class="orange-leaf">
         <path d="M75 34 Q57 13 43 22 Q51 39 75 39Z" fill="#69a96b"/>
         <path d="M76 34 Q82 12 101 17 Q98 35 76 39Z" fill="#83bd79"/>
         <path d="M75 35 Q72 18 79 12" fill="none" stroke="#568e5c" stroke-width="2"/>
       </g>
 
-      <!-- Jeruk -->
       <circle cx="75" cy="36" r="17" fill="url(#orangeColor)"/>
       <circle cx="69" cy="30" r="5" fill="#fff0bd" opacity=".3"/>
 
       <g class="capy-body">
-        <!-- Telinga -->
         <ellipse cx="42" cy="57" rx="13" ry="16" fill="#a8795a"/>
         <ellipse cx="42" cy="58" rx="7" ry="9" fill="#e4b6a0"/>
         <ellipse cx="108" cy="57" rx="13" ry="16" fill="#a8795a"/>
         <ellipse cx="108" cy="58" rx="7" ry="9" fill="#e4b6a0"/>
 
-        <!-- Badan -->
         <ellipse cx="76" cy="100" rx="48" ry="43" fill="url(#fur)"/>
         <ellipse cx="76" cy="113" rx="31" ry="24" fill="#d5aa86" opacity=".55"/>
-
-        <!-- Wajah -->
         <ellipse cx="77" cy="77" rx="37" ry="31" fill="#d3a27d"/>
         <ellipse cx="91" cy="91" rx="23" ry="17" fill="#e8c6a7"/>
 
-        <!-- Mata berkedip -->
         <g class="capy-eyes">
           <ellipse cx="62" cy="74" rx="3.4" ry="4.2" fill="#49362d"/>
           <ellipse cx="91" cy="74" rx="3.4" ry="4.2" fill="#49362d"/>
         </g>
 
-        <!-- Pipi -->
         <ellipse cx="50" cy="87" rx="8" ry="5" fill="#eea4a0" opacity=".75"/>
         <ellipse cx="103" cy="87" rx="8" ry="5" fill="#eea4a0" opacity=".75"/>
-
-        <!-- Hidung dan senyum -->
         <ellipse cx="103" cy="91" rx="6" ry="4.5" fill="#60483a"/>
+
         <path d="M91 99 Q98 105 106 99" fill="none"
           stroke="#805b48" stroke-width="2.2" stroke-linecap="round"/>
 
-        <!-- Kaki -->
         <ellipse cx="48" cy="132" rx="15" ry="9" fill="#946b50"/>
         <ellipse cx="101" cy="132" rx="15" ry="9" fill="#946b50"/>
-
-        <!-- Tangan kiri -->
         <ellipse cx="43" cy="111" rx="12" ry="8" fill="#b98765"
           transform="rotate(-25 43 111)"/>
 
-        <!-- Tangan kanan melambai -->
         <g class="capy-hand">
           <path d="M108 106 Q120 96 121 83"
             fill="none" stroke="#a87959" stroke-width="12"
@@ -503,7 +490,6 @@
         </g>
       </g>
 
-      <!-- Koin emas -->
       <g class="coin">
         <circle cx="39" cy="103" r="16" fill="#b77a25"/>
         <circle cx="39" cy="101" r="15" fill="url(#coinGold)" stroke="#fff0a0" stroke-width="2"/>
