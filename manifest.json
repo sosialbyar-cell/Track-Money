@@ -1,0 +1,26 @@
+
+{
+  "name": "Track Money",
+  "short_name": "Track Money",
+  "description": "Aplikasi pencatat keuangan pribadi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8ed",
+  "theme_color": "#dceeff",
+  "icons": [
+    {
+      "src": "https://i.ibb.co.com/8gtZpM6M/Pastel-Wallet-and-Coin-Tracker-Icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://i.ibb.co.com/8gtZpM6M/Pastel-Wallet-and-Coin-Tracker-Icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
